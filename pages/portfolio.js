@@ -99,6 +99,14 @@ function render(){
       '</div></div>';
 
     card.addEventListener('click', () => openWork(list, i));
+    // 키보드로도 연다. 부모 화면에는 액자 안에 고치기·지우기 단추가 있어서 단추 구실(role)은 손님 화면에만 단다
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', w.title + ' — 크게 보기');
+    if (!isAdmin) card.setAttribute('role', 'button'); else card.setAttribute('role', 'group');
+    card.addEventListener('keydown', (e) => {
+      if (e.target !== card || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); openWork(list, i);
+    });
 
     if (isAdmin) {
       const edit = document.createElement('button');
@@ -801,6 +809,7 @@ function renderWork(){
 // 통째로 잃었다. 이제 뒤로는 창만 닫는다.
 let workPushed = false;
 
+let backTo = null;           // 창을 닫으면 열기 전에 있던 액자로 초점을 돌려준다
 function openWork(list, i){
   viewList = list; viewIdx = i;
   renderWork();
@@ -818,7 +827,9 @@ function openWork(list, i){
     history.pushState({ work:true }, '', u);
     workPushed = true;
   }
+  if (!$('#workView').contains(document.activeElement)) backTo = document.activeElement;
   $('#workView').classList.add('open');
+  $('#workClose').focus({ preventScroll:true });
   document.body.classList.add('lb-open');       // 배경 겹·스크롤 정리는 기존 규칙을 그대로 씀
   document.body.style.overflow = 'hidden';
 }
@@ -827,6 +838,8 @@ function openWork(list, i){
 function closeWorkView(){
   $('#workView').classList.remove('open');
   document.body.classList.remove('lb-open');
+  if (backTo && backTo.isConnected && backTo !== document.body) backTo.focus({ preventScroll:true });
+  backTo = null;
   document.body.style.overflow = '';
   const v = $('#workBox').querySelector('video'); if (v) v.pause();
   const a = $('#workBox').querySelector('audio'); if (a) a.pause();

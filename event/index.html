@@ -338,6 +338,7 @@
   .chip.on{background:var(--accent); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink);}
   .chip.sort{box-shadow:none; border-style:dashed; padding:5px 9px; font-size:var(--t1);}
   @media (max-width:560px){ #sorts{gap:5px;} .chip.sort{padding:5px 6px;} }     /* 넷이 한 줄에 */
+  @media (pointer:coarse){ .chip.sort{min-height:34px;} .bunch{min-height:32px;} }
   .chip.sort.on{background:var(--lemon); border-style:solid; transform:none;}
   .filter-gap{width:10px;}
   .filter-label{font-size:var(--t1); font-weight:800; color:var(--ink-soft); margin-right:2px;}
@@ -461,7 +462,7 @@
   .best .sub{font-size:var(--t1); color:var(--ink-soft); font-weight:700; margin:0 0 12px;}
   .best ol{margin:0; padding-left:20px;}
   .best li{font-size:var(--t2); line-height:1.9; font-weight:700;}
-  .best li .s{color:var(--accent); font-weight:800; margin-left:4px;}
+  .best li .s{color:var(--coral-ink); font-weight:800; margin-left:4px;}
   .best .cat-tab{width:100%; border-collapse:collapse; margin-top:14px; font-size:var(--t2);}
   .best .cat-tab th, .best .cat-tab td{border:2px solid var(--ink); padding:5px 8px;
     text-align:left; font-weight:700;}

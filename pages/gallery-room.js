@@ -235,12 +235,14 @@
   }
   function lampLayer(){
     const on = dayPhase() === 'night' && !picksOn();                     // 💡 고른 그림이 있으면 레일 조명은 끄고 그 그림만
-    if (lampCv[on]) return lampCv[on];
+    const under = s => hung.some((w, n) => w && SLOTS[n].side === s.side && SLOTS[n].u < s.u + s.w && SLOTS[n].u + SLOTS[n].w > s.u);   // 빈 벽을 비추지 않게
+    const key = on ? SLOTS.map((s, n) => s.v === ROWS[0] && under(s) ? n : '').join('') : 'off';
+    if (lampCv[key]) return lampCv[key];
     const c = document.createElement('canvas'); c.width = RW * 2; c.height = RH * 2;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0);
     [1, 0].forEach(side => SLOTS.filter(s => s.side === side && s.v === ROWS[0]).forEach(s => {
       const cu = s.u + s.w / 2;
-      if (!on){ wallRect(g, side, cu - 3, 6, 6, 4, '#2a2624'); wallRect(g, side, cu - 2, 9, 4, 1, '#6b6562'); return; }   // 꺼진 전등 — 몸통과 흐린 전구만
+      if (!on || !under(s)){ wallRect(g, side, cu - 3, 6, 6, 4, '#2a2624'); wallRect(g, side, cu - 2, 9, 4, 1, '#6b6562'); return; }   // 꺼진 전등 — 몸통과 흐린 전구만
       // 빛 — 벽면 좌표(u,v)를 그대로 캔버스 변환으로 옮겨 타원 번짐으로 칠한다. 점을 하나씩 반올림해 찍던 옛 방식은 가장자리가 딱딱한 띠에
       // 겹친 점이 체크무늬로 남아서, 액자 위로 올리니 그림에 노란 필름을 붙인 것처럼 보였다. 벽면은 x = 모서리 ± u, y = 벽 위 + v + u/2 인 일차 변환이다
       g.save();
@@ -252,7 +254,7 @@
       g.restore();
       wallRect(g, side, cu - 3, 6, 6, 4, '#2a2624'); wallRect(g, side, cu - 4, 9, 8, 3, 'rgba(255,236,190,.5)'); wallRect(g, side, cu - 2, 9, 4, 1, '#fff8e2');
     }));
-    return (lampCv[on] = c);
+    return (lampCv[key] = c);
   }
 
   // ---------- 작품 사진 — 작은 캔버스로 미리 줄여 둔다(그대로 줄이면 도트가 튄다) ----------

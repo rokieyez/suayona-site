@@ -721,8 +721,8 @@ function mountLoginBox(container, onChange){
   box.className = 'login-box dot-card';
   box.innerHTML =
     '<div class="inner">' +
-      '<label class="field">이메일</label><input type="email" class="lgEmail" autocomplete="username">' +
-      '<label class="field">비밀번호</label><input type="password" class="lgPw" autocomplete="current-password">' +
+      '<label class="field">이메일</label><input type="email" class="lgEmail" aria-label="이메일" autocomplete="username">' +
+      '<label class="field">비밀번호</label><input type="password" class="lgPw" aria-label="비밀번호" autocomplete="current-password">' +
       '<button class="dot-btn primary lgBtn" style="width:100%; margin-top:16px;">로그인</button>' +
       '<div class="msg lgMsg"></div>' +
     '</div>';

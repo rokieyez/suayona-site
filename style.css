@@ -323,7 +323,11 @@ canvas{-webkit-tap-highlight-color:transparent;}
 @media (max-width:560px){
   .section-head h1{font-size:30px; padding:11px 24px 9px;}
 }
+/* 종이에는 머리글이 장마다 되풀이되며 글을 가렸다. 쪽 바탕과 풍경도 잉크만 먹는다 */
 @media print{
+  header.site, footer.site, .bg-deck, .hall{display:none !important;}
+  html, body{background:#fff !important;}
+  .page-top{padding-top:0;}
   .section-head h1, .section-head h2{color:#000; background:none; border:0; box-shadow:none; text-shadow:none; padding:0;}
   .section-head h1::before, .section-head h2::after{display:none;}
 }
@@ -345,8 +349,10 @@ html:not(.reveal-on) .reveal{animation:reveal-safe .01s 4s forwards;}
 }
 
 /* ===== 푸터 ===== */
+/* 내용이 짧은 쪽에서는 화면 바닥까지 내려앉는다(body 높이는 아래). 긴 쪽에서는 제자리 그대로다 */
+body{min-height:100svh;}
 footer.site{
-  position:relative; background:var(--ink); color:#e9e2d6; padding:34px 20px; text-align:center;
+  position:sticky; top:100vh; background:var(--ink); color:#e9e2d6; padding:34px 20px; text-align:center;
   font-size:var(--t2); line-height:1.9;
 }
 footer.site a{color:var(--lemon); text-decoration:none;}

@@ -138,6 +138,10 @@
   .bk-txt .q::after{content:'\201D';}
 
   @media print{
+    main{background:none !important;}
+    .museum-stage, .museum-tools, .museum-msg, .room-tabs, .filters, .more-box{display:none !important;}
+    main .section-head p, main .empty-msg{color:#000 !important; text-shadow:none !important;}
+    .work-frame{break-inside:avoid;}
     @page{margin:10mm;}
     body.qr-printing > *, body.book-printing > *{display:none !important;}
     body.qr-printing #qrSheet{display:grid !important;
@@ -226,7 +230,8 @@
   /* ===== 쪽 전체가 전시실 안이다 =====
      위: 방의 벽과 바닥이 화면 끝까지 이어진다(.hall, pages/museum-hall.js 가 그린다).
      아래: 한 층 아래 벽. 작품마다 액자와 이름표로 건다. 벽 색은 방과 같은 해·때를 따른다(main 의 data-phase). */
-  main{position:relative; --works-wall:#efe8da; --tone:var(--works-wall);
+  body{display:flex; flex-direction:column;}
+  main{flex:1 0 auto; width:100%; position:relative; --works-wall:#efe8da; --tone:var(--works-wall);
     background:linear-gradient(#8a7a68 0 2px, #4a4038 2px 12px, #a98a62 12px 14px, #cfb088 14px) bottom / 100% 58px no-repeat, var(--tone);
     padding-bottom:104px !important;}
   main[data-phase="dusk"]{--tone:color-mix(in srgb, var(--works-wall) 84%, #7a3a20);}
@@ -256,7 +261,9 @@
     box-shadow:0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink), 5px 8px 0 2px rgba(47,42,36,.2);
     transform-origin:50% -14px; transition:transform .18s steps(3);}
   .work-frame .gal-thumb > img, .work-frame .gal-thumb > video{display:block; background:var(--hi);}
-  .work-frame:hover .gal-thumb{transform:rotate(-1.2deg);}
+  .work-frame:hover .gal-thumb, .work-frame:focus-visible .gal-thumb{transform:rotate(-1.2deg);}
+  .work-frame:focus{outline:none;}
+  .work-frame:focus-visible .gal-thumb{outline:3px solid var(--ink); outline-offset:5px;}
   .work-frame:hover .gal-cap{color:var(--coral-ink);}
   .gal-plate{position:relative; width:calc(100% - 26px); margin-top:15px; padding:9px 13px 10px; background:#fffaf0; text-align:center;
     border:2px solid var(--ink); box-shadow:2px 3px 0 rgba(47,42,36,.2);}
