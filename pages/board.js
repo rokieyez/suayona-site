@@ -631,7 +631,7 @@ function renderEditForm(p){
     (p.image_url ? '<img class="post-img" style="margin:0 0 8px; cursor:default;" alt="' + escapeHTML(p.title || '일기 사진') + '" src="' + escapeHTML(p.image_url) + '">' : '') +
     '<input type="file" class="eImage" accept="image/*">' +
     (p.image_url
-      ? '<label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-top:8px; color:var(--ink-soft);">' +
+      ? '<label style="display:flex; align-items:center; gap:7px; font-size:var(--t2); margin-top:8px; color:var(--ink-soft);">' +
           '<input type="checkbox" class="eRemoveImg" style="width:auto;">사진 삭제</label>'
       : '') +
     // 그림판은 「그림 일기였거나, 아직 아무 사진도 없는 글」에만 연다. 사진이 붙은 글에

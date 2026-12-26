@@ -30,18 +30,18 @@
   .people{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:20px; margin-bottom:34px;}
   .person{padding:26px 24px; text-align:center;}
   .person canvas{width:88px; height:100px; margin:0 auto 12px; image-rendering:pixelated;}
-  .person h2{margin:0 0 4px; font-size:20px; font-weight:800;}
+  .person h2{margin:0 0 4px; font-size:var(--t4); font-weight:800;}
   .person .role{font-size:12px; color:var(--ink-soft); margin-bottom:14px;}
   .person ul{list-style:none; padding:0; margin:0; text-align:left;}
   .person li{
-    font-size:13.5px; line-height:1.75; padding:7px 0;
+    font-size:var(--t3); line-height:1.75; padding:7px 0;
     border-bottom:2px dashed rgba(47,42,36,.14);
     display:flex; gap:10px;
   }
   .person li:last-child{border-bottom:none;}
-  .person li b{flex:0 0 62px; color:var(--ink-soft); font-size:12px; padding-top:1px;}
+  .person li b{flex:0 0 62px; color:var(--ink-soft); font-size:var(--t1); padding-top:1px;}
   .story{max-width:620px; margin:0 auto; padding:26px 24px;}
-  .story p{margin:0 0 14px; font-size:14.5px; line-height:1.9;}
+  .story p{margin:0 0 14px; font-size:var(--t3); line-height:1.9;}
   .story p:last-child{margin-bottom:0;}
 </style>
 </head>

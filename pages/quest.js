@@ -467,7 +467,7 @@ function renderStatus(){
   // 친구들 — 작게 줄지어 선다. 전투 중 나서서 때리거나 돌봐 준다.
   const fr = Q.friendsOf(save), fbox = $('#friends'); fbox.innerHTML = '';
   if (fr.length){
-    const lab = document.createElement('span'); lab.style.cssText = 'font-size:12px;font-weight:800;margin-right:4px;';
+    const lab = document.createElement('span'); lab.style.cssText = 'font-size:var(--t1);font-weight:800;margin-right:4px;';
     // 원정 나간 아이는 전투에 안 나선다 — 확률도 곁에 있는 수로 센다.
     const here = fr.filter(f => Q.expoAway(save).indexOf(f.key) < 0).length;
     const pc = Math.round(Q.FRIEND.chance(here) * 100);
@@ -886,7 +886,7 @@ function renderExpoPlans(){
   });
   if (duoHint){
     const t = document.createElement('span');
-    t.style.cssText = 'font-size:11.5px;font-weight:800;align-self:center;';
+    t.style.cssText = 'font-size:var(--t1);font-weight:800;align-self:center;';
     t.textContent = '🤝 ' + hero.call + '도 오늘 여기로 보냈어요 — 합동 원정!';
     wrap.appendChild(t);
   }
@@ -1063,7 +1063,7 @@ function renderGearNow(){
     const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height;
     c2.getContext('2d').drawImage(cv, 0, 0);
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '빼기';
-    x.style.cssText = 'font:inherit;font-size:10px;font-weight:800;padding:2px 6px;border:2px solid var(--ink);background:#fff;cursor:pointer;';
+    x.style.cssText = 'font:inherit;font-size:var(--t1);font-weight:800;padding:2px 6px;border:2px solid var(--ink);background:#fff;cursor:pointer;';
     x.addEventListener('click', () => { save.gear[slot] = null; renderGearNow(); persist(); });
     box.appendChild(lab); box.appendChild(c2); box.appendChild(x);
   });
@@ -2207,7 +2207,7 @@ function renderVaultList(box, s){
   const got = Q.trophyMap(s);
   box.innerHTML = Q.TROPHIES.map(T => (T.id in got)
     ? '<div>' + T.icon + ' ' + T.name + '<small>' + T.say + '</small></div>'
-    : '<div class="no">❔ ???<small>' + T.hint + '</small></div>').join('');
+    : '<div class="no">❔ ???<small>' + T.hint.replace(/(아주|돌아올 때|열 때|볼 때) 가끔/, m => m.replace(/ /g, '\u00a0')) + '</small></div>').join('');
 }
 function renderVault(){
   const cv = $('#vaultCanvas'); if (!cv || !save) return;
@@ -2315,7 +2315,7 @@ function renderWeek(){
   box.appendChild(cv);
   const d = document.createElement('div'); d.className = 'wb';
   d.innerHTML =
-    '<div class="who" style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;"><span>' + EI(foe.elem) + ' ' + foe.name +
+    '<div class="who" style="display:flex;justify-content:space-between;font-size:var(--t1);font-weight:800;"><span>' + EI(foe.elem) + ' ' + foe.name +
       (streak >= 1 ? ' <span class="badge streak">🔥 ' + streak + '주 연속 심화판</span>' : '') +
       '</span><span>' + Math.min(total, foe.hp) + ' / ' + foe.hp + '</span></div>' +
     '<div class="hpbar" title="자매가 낸 피해를 합쳐요"><i class="mine" style="width:' + wpct(mine) + '%"></i>' +
@@ -2344,7 +2344,7 @@ function renderWeek(){
     b.addEventListener('click', () => startBattle(foe));
     act.appendChild(b);
   } else {
-    act.innerHTML = '<span class="note" style="font-size:12px;color:var(--ink-soft)">보상은 받았어요. 다음 주에 또 만나요.</span>';
+    act.innerHTML = '<span class="note" style="font-size:var(--t1);color:var(--ink-soft)">보상은 받았어요. 다음 주에 또 만나요.</span>';
   }
   d.appendChild(act);
   box.appendChild(d);

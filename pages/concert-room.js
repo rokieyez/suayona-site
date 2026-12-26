@@ -675,6 +675,7 @@
   function drawLight(g, dt){
     const target = show.phase === 'play' ? 0.52 : show.phase === 'sit' ? 0.4 : show.phase === 'bow' ? 0.22 : 0.05;
     dim += (target - dim) * Math.min(1, dt / 650);
+    if (window.MUSEUM_HALL) MUSEUM_HALL.dim(dim);                         // 둘레 벽·바닥도 같이 어두워진다
     const f = stageFocus(), pool = P(f.a, f.b, STAGE.h), s = Math.max(0, Math.min(1, (dim - 0.08) * 2.4));
     const L = lightCv.getContext('2d'); L.setTransform(2, 0, 0, 2, 0, 0); L.clearRect(0, 0, RW, RH);
     L.save(); roomPath(L); L.clip();
@@ -780,7 +781,8 @@
     const shake = el > STAMP_AT && el < STAMP_AT + 140 ? (Math.floor(el / 35) % 2 ? 2 : -2) : 0;
     const x = Math.round(RW / 2 - W / 2 + shake), y = Math.round(-H - 20 + (ty + H + 20) * drop - out * (ty + H + 40));
     g.save();
-    g.fillStyle = 'rgba(20,14,10,' + (0.4 * fade).toFixed(3) + ')'; g.fillRect(0, 0, RW, RH);
+    g.save(); roomPath(g); g.clip(); g.fillStyle = 'rgba(20,14,10,' + (0.4 * fade).toFixed(3) + ')'; g.fillRect(0, 0, RW, RH); g.restore();
+    if (window.MUSEUM_HALL) MUSEUM_HALL.dim(dim + 0.4 * fade);
     g.globalAlpha = 1 - out;
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 4, y + 4, W, H);
     g.fillStyle = INK; g.fillRect(x - 2, y - 2, W + 4, H + 4);

@@ -328,8 +328,19 @@ function syncHeaderHeight(header){
   window.addEventListener('load', apply);   // 웹폰트가 늦게 오면 높이가 바뀐다
 }
 
+// 지금 철과 때를 <html> 에 달아 둔다 — 바탕색과 카드 위 눈·꽃잎이 이것을 따른다(style.css '계절과 시간').
+// 눈이 쌓일 일이 없는 쪽: 첫화면(카드가 땅속에 있다), 실내인 두 전시실과 시간표 알림판과 공부 계획 교실.
+const INDOOR = ['home', 'portfolio', 'honors', 'time', 'study'];
+function dressPage(){
+  const d = document.documentElement.dataset;
+  d.season = seasonNow(); d.phase = phaseNow();
+}
+
 function buildChrome(activeKey){
   ACTIVE_KEY = activeKey;
+  if (INDOOR.includes(activeKey)) document.documentElement.dataset.indoor = '';
+  dressPage();
+  setInterval(dressPage, 300000);                  // 켜 둔 채 저녁이 되어도 물든다
   const header = document.createElement('header');
   header.className = 'site';
   header.id = 'siteHeader';
@@ -2154,7 +2165,7 @@ function buildFormatBar(ta, opts){
 }
 
 // ============================================================================
-// 배경 겹 — 소개 / 포트폴리오 / 일기장 / 이벤트 / 한 해 / 시간표
+// 배경 겹 — 소개 / 일기장 / 이벤트 / 한 해 / 시간표 (작품전시실은 쪽 전체가 전시실 안이라 pages/museum-hall.js 가 그린다)
 //
 // 화면에 고정된 세 겹(먼 하늘·중간 소품·가까운 풀)을 깔고, 스크롤에 따라 서로 다른
 // 속도로 아주 조금씩 민다. 이동값은 도트 한 칸(S) 단위로 끊는다 — 첫 페이지 히어로가
@@ -2179,6 +2190,21 @@ const SEASON_CAST = {
   autumn: 'rgba(226,140,60,0.13)',     // 감빛
   winter: 'rgba(150,180,215,0.15)',    // 시린 파랑
 };
+// 지금 철과 때. pixel.js 의 seasonAt·phaseAt 과 같은 규칙인데, 그 파일을 안 싣는 쪽에서도 쓰려고 여기 둔다.
+// 주소 뒤에 ?season=winter · ?phase=night 를 붙이면 그 철·때로 본다.
+function seasonNow(){
+  const q = new URLSearchParams(location.search).get('season');
+  if (['spring', 'summer', 'autumn', 'winter'].includes(q)) return q;
+  const m = new Date().getMonth() + 1;
+  return m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
+}
+function phaseNow(){
+  const q = new URLSearchParams(location.search).get('phase');
+  if (['dawn', 'day', 'dusk', 'night'].includes(q)) return q;
+  const h = new Date().getHours();
+  return h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night';
+}
+
 // 배경 겹을 깐 페이지에서만 진짜 함수가 된다. 안 깐 페이지에서 불러도 아무 일 없다.
 let repaintBackdrop = function(){};
 
@@ -2186,7 +2212,7 @@ const PIXEL_V = '1226';   // pixel.js 를 고치면 올린다 — 늦게 부르�
 function buildBackdrop(pageKey){
   const recipe = BACKDROP[pageKey];
   if (!recipe) return;
-  // 풍경은 pixel.js 의 그림과 색으로 그린다. 그 파일을 안 싣는 쪽(작품전시실·일기장·한 해·시간표·공부 계획)에서는
+  // 풍경은 pixel.js 의 그림과 색으로 그린다. 그 파일을 안 싣는 쪽(일기장·한 해·시간표·공부 계획)에서는
   // 본문이 다 뜬 뒤에 불러와 그린다. 2026-09-05 에 용량을 줄이려고 그 쪽들에서 pixel.js 를 빼면서
   // 여기서 조용히 돌아가 버려, 석 달 넘게 풍경이 통째로 안 나왔다(2026-12-26 에 찾음).
   if (typeof SPRITES === 'undefined'){
@@ -2202,7 +2228,7 @@ function buildBackdrop(pageKey){
   }
 
   const CREAM = getComputedStyle(document.documentElement)
-    .getPropertyValue('--cream').trim() || '#fffaf2';
+    .getPropertyValue('--page').trim() || '#fffaf2';   // 쪽 바탕색 — 저녁이면 노을빛이라 풍경도 그 색으로 스러진다
   const wash = (c, t) => mixHex(c, CREAM, t);
   // 배율은 항상 슬롯 높이에서 역산한다. 절대 px 로 박으면 화면 크기에 따라 소품이 잘린다.
   const fitS = (sp, maxH) => Math.max(2, Math.floor(maxH / sp.length));
@@ -2378,40 +2404,6 @@ const BACKDROP = {
       const sh = NEAR_SHADES(u);
       drawBushMass(g, -S*4, W + S*4, H * 0.30, H, S, 5.5, sh);
       drawTallGrass(g, -S*2, W + S*2, H * 0.34, S, 3.7, sh, 3);
-    },
-  },
-
-  // 포트폴리오 — 유일하게 풍경이 아닌 페이지. 갤러리 벽.
-  portfolio: {
-    nearH: [112, 76],
-    far(g, W, H, S, u){
-      // 능선을 넣지 않는다 — 작품 격자가 이미 시끄럽고 사용자 사진은 색을 예측할 수 없다
-      drawSkyBands(g, W, H, S, [
-        { at:0,    color:u.wash(SCENE.sky[1], .66) },
-        { at:0.60, color:u.wash(SCENE.sky[3], .66) },
-        { at:1,    color:u.CREAM },
-      ]);
-      groundOut(g, W, H, H - 72, S, u.wash(SCENE.sky[3], .66), u.CREAM);
-    },
-    mid(g, W, H, S, u){
-      const mob = W < 640;
-      const lineY = Math.round(H * 0.62 / S) * S;
-      g.fillStyle = u.wash(PAL.F, .82);
-      g.fillRect(0, lineY, W, S);                       // 벽에 박힌 걸이선
-      const fs = u.fitS(SPRITES.frame, H * 0.42);
-      const n = mob ? 1 : 3;
-      for (let i = 0; i < n; i++) {
-        // x 는 흩뜨리되 y 는 선에 맞춘다 — 액자는 흔들리지 않고 벽에 걸려 있어야 한다
-        const x = W * (0.04 + i * 0.44) + (prand(i * 3.3) - 0.5) * W * 0.05;
-        drawSprite(g, SPRITES.frame, Math.round(x / S) * S,
-          Math.round((lineY - SPRITES.frame.length * fs + S) / S) * S, fs,
-          u.washPal(SPRITES.frame, .78, u.CREAM));
-      }
-    },
-    near(g, W, H, S, u){
-      const sh = NEAR_SHADES(u);
-      drawBushMass(g, -S*4, W + S*4, H * 0.55, H, S, 5.5, sh);
-      drawTallGrass(g, -S*2, W + S*2, H * 0.60, S, 3.7, sh, 3);
     },
   },
 

@@ -66,6 +66,7 @@ const vendor = {
   KIDSTEP: 'readonly',
   WALKSHEET: 'readonly',  // pages/kid-art.js — 걷는 관객·경비원·강아지 그림 시트(PNG)
   GALLERY: 'readonly',    // pages/gallery-room.js — 포트폴리오 미술관 방(IIFE, window.GALLERY 만 내놓는다)
+  MUSEUM_HALL: 'readonly', // pages/museum-hall.js — 전시실·연주회장 둘레의 벽과 바닥(window.MUSEUM_HALL 만 내놓는다)
   CONCERT: 'readonly',    // pages/concert-room.js — 포트폴리오 연주회장(IIFE, window.CONCERT 만 내놓는다)
   HEROWALK: 'readonly',   // pages/hero-walk.js — 인생 퀘스트 무대(아이소메트릭 길을 걷는 수아·연아, IIFE, window.HEROWALK 만 내놓는다)
   module: 'writable',     // farm-rules / quest-rules 가 node 에서도 돌게 한다

@@ -19,19 +19,19 @@
 <style>
   .find-wrap{max-width:720px; margin:0 auto;}
   .find-box{display:flex; gap:8px; align-items:stretch;}
-  .find-box input{flex:1; min-width:0; font-size:16px; padding:13px 14px;}   /* 16px — 아이폰이 확대하지 않게 */
+  .find-box input{flex:1; min-width:0; font-size:var(--t3); padding:13px 14px;}   /* 16px — 아이폰이 확대하지 않게 */
   .find-box .dot-btn{flex:0 0 auto;}
   .find-kinds{display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0;}
-  .find-kinds button{font:inherit; font-size:13px; padding:7px 11px; min-height:34px; cursor:pointer;
+  .find-kinds button{font:inherit; font-size:var(--t2); padding:7px 11px; min-height:34px; cursor:pointer;
     color:var(--ink); background:#fff; border:2px solid var(--ink);}
   .find-kinds button[aria-pressed="true"]{background:var(--lemon); font-weight:800;}
   .find-kinds button:disabled{opacity:.45; cursor:default;}
   .find-kinds button:focus-visible{outline:3px solid var(--ink); outline-offset:2px;}
-  .find-note{font-size:13px; color:var(--ink-soft); margin:16px 2px 10px; min-height:1.4em;}
+  .find-note{font-size:var(--t2); color:var(--ink-soft); margin:16px 2px 10px; min-height:1.4em;}
   .find-note.err{color:#c0392b;}
 
   .find-try{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
-  .find-try button{font:inherit; font-size:13px; padding:6px 10px; min-height:32px; cursor:pointer;
+  .find-try button{font:inherit; font-size:var(--t2); padding:6px 10px; min-height:32px; cursor:pointer;
     color:var(--ink); background:var(--cream); border:2px dashed var(--ink-soft);}
   .find-try button:hover, .find-try button:focus-visible{background:var(--lemon); border-style:solid; border-color:var(--ink);}
 
@@ -39,13 +39,13 @@
   .find-row{display:flex; gap:12px; align-items:center; padding:10px 12px; text-decoration:none; color:var(--ink); background:#fff;}
   .find-row:hover, .find-row:focus-visible{background:var(--paper);}
   .find-thumb{flex:0 0 56px; width:56px; height:56px; border:2px solid var(--ink); background:var(--cream);
-    display:flex; align-items:center; justify-content:center; font-size:24px; overflow:hidden;}
+    display:flex; align-items:center; justify-content:center; font-size:var(--t5); overflow:hidden;}
   .find-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
   .find-main{flex:1; min-width:0;}
-  .find-meta{font-size:11.5px; font-weight:800; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:4px 8px;}
+  .find-meta{font-size:var(--t1); font-weight:800; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:4px 8px;}
   .find-meta .k{color:var(--coral-ink);}
-  .find-title{font-size:15px; font-weight:800; line-height:1.45; margin:2px 0; word-break:break-word;}
-  .find-snip{font-size:13px; line-height:1.6; color:var(--ink-soft); word-break:break-word;
+  .find-title{font-size:var(--t3); font-weight:800; line-height:1.45; margin:2px 0; word-break:break-word;}
+  .find-snip{font-size:var(--t2); line-height:1.6; color:var(--ink-soft); word-break:break-word;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
   .find-row mark{background:var(--lemon); color:inherit; padding:0 1px;}
   .find-more{display:block; margin:16px auto 0;}

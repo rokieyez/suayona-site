@@ -31,28 +31,28 @@
   .section-head{margin-bottom:20px;}
   .add-box{max-width:520px; margin:0 auto 30px;}
   .add-box .inner{padding:22px;}
-  .add-box h3{margin:0 0 14px; font-size:15px; font-weight:800;}
+  .add-box h3{margin:0 0 14px; font-size:var(--t3); font-weight:800;}
   /* 파일과 유튜브 주소는 둘 중 하나만 쓰는 자리라, 나란히 두지 않고 갈라 놓는다 */
   .or-line{
     display:flex; align-items:center; gap:10px; margin:16px 0 4px;
-    font-size:11.5px; font-weight:800; color:var(--ink-soft); letter-spacing:.06em;
+    font-size:var(--t1); font-weight:800; color:var(--ink-soft); letter-spacing:.06em;
   }
   .or-line::before, .or-line::after{content:''; flex:1; height:2px; background:rgba(47,42,36,.25);}
-  .yt-hint{font-size:11.5px; line-height:1.65; color:var(--ink-soft); margin-top:5px; min-height:1em;}
+  .yt-hint{font-size:var(--t1); line-height:1.65; color:var(--ink-soft); margin-top:5px; min-height:1em;}
   .yt-hint.ok{color:#2a8a4a; font-weight:700;}
   .yt-hint.err{color:#c0392b; font-weight:700;}
   .row2{display:flex; gap:10px;}
   .row2 > *{flex:1;}
   /* 카드에 얹는 이야기 — 두 줄까지만 보이고 나머지는 상세에서 */
   .gal-quote, .gal-note{
-    font-size:12.5px; line-height:1.6; padding:0 2px 2px;
+    font-size:var(--t2); line-height:1.6; padding:0 2px 2px;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }
   .gal-quote{color:var(--ink); font-weight:700;}
   .gal-note{color:var(--ink-soft);}
   /* 두 장씩 놓이면 칸이 절반이라, 이야기는 한 줄만 남기고 글씨도 함께 줄인다 */
   @media (max-width:560px){
-    .gal-quote, .gal-note{font-size:11px; line-height:1.5; -webkit-line-clamp:2;}
+    .gal-quote, .gal-note{font-size:var(--t1); line-height:1.5; -webkit-line-clamp:2;}
   }
 
   /* 작품 상세 — 사진만 크게 띄우지 않고 이야기를 같이 보여줌 */
@@ -76,27 +76,27 @@
   .work-box .face.back{position:absolute; inset:0; transform:rotateY(180deg);
     background:#fff6e9; color:var(--ink); padding:20px 22px; overflow:auto;
     display:flex; flex-direction:column; gap:10px;}
-  .work-box .face.back .bk-eye{font-size:11px; font-weight:900; letter-spacing:.08em;
+  .work-box .face.back .bk-eye{font-size:var(--t1); font-weight:900; letter-spacing:.08em;
     color:var(--ink-soft);}
-  .work-box .face.back .bk-quote{font-size:17px; font-weight:900; line-height:1.6;}
-  .work-box .face.back .bk-note{font-size:14px; line-height:1.85; color:var(--ink-soft);
+  .work-box .face.back .bk-quote{font-size:var(--t4); font-weight:900; line-height:1.6;}
+  .work-box .face.back .bk-note{font-size:var(--t3); line-height:1.85; color:var(--ink-soft);
     white-space:pre-wrap;}
-  .work-box .face.back .bk-when{font-size:12px; font-weight:800; color:var(--ink-soft);
+  .work-box .face.back .bk-when{font-size:var(--t1); font-weight:800; color:var(--ink-soft);
     margin-top:auto;}
-  .work-box .flip-btn{font-size:12px; font-weight:800; border:var(--px) solid var(--ink);
+  .work-box .flip-btn{font-size:var(--t1); font-weight:800; border:var(--px) solid var(--ink);
     background:#fff; color:var(--ink); padding:3px 9px; cursor:pointer;
     min-height:32px;}   /* 손가락으로 누르는 단추라 32px 아래로 내려가지 않게 */
   @media (prefers-reduced-motion: reduce){ .work-box .flipper{transition:none;} }
   .work-box .body{padding:20px 22px 24px;}
-  .work-box h3{margin:0 0 6px; font-size:20px; font-weight:900;}
+  .work-box h3{margin:0 0 6px; font-size:var(--t4); font-weight:900;}
   .work-box .meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-    font-size:12.5px; color:var(--ink-soft); margin-bottom:14px;}
+    font-size:var(--t2); color:var(--ink-soft); margin-bottom:14px;}
   .work-box .quote{
-    font-size:15.5px; line-height:1.85; font-weight:700; color:var(--ink);
+    font-size:var(--t3); line-height:1.85; font-weight:700; color:var(--ink);
     border-left:var(--px) solid var(--coral); padding:4px 0 4px 14px; margin:0 0 14px;
     white-space:pre-line;
   }
-  .work-box .note{font-size:14px; line-height:1.85; color:var(--ink-soft);
+  .work-box .note{font-size:var(--t3); line-height:1.85; color:var(--ink-soft);
     margin:0 0 14px; white-space:pre-line;}
   /* QR — 실물 그림 뒤에 붙여, 종이에서 이 페이지로 건너오게 하는 고리 */
   .qrbox{margin:16px 0 0; padding:14px 16px; border:var(--px) solid var(--ink);
@@ -105,9 +105,9 @@
     border:2px solid var(--ink);}
   .qrbox .code svg{display:block; width:100%; height:100%;}
   .qrbox .side{flex:1 1 170px; min-width:0;}
-  .qrbox .lab{display:block; font-size:11.5px; font-weight:800; letter-spacing:.04em;
+  .qrbox .lab{display:block; font-size:var(--t1); font-weight:800; letter-spacing:.04em;
     color:var(--ink-soft); margin-bottom:6px;}
-  .qrbox .hintline{font-size:12px; line-height:1.6; color:var(--ink-soft); margin:0 0 10px;}
+  .qrbox .hintline{font-size:var(--t1); line-height:1.6; color:var(--ink-soft); margin:0 0 10px;}
 
   /* 라벨 인쇄판 — 화면에는 없고 종이에만 나온다 */
   #qrSheet{display:none;}
@@ -149,52 +149,52 @@
   /* 아이가 낸 그림 — 부모가 올리기 전까지 여기에만 보인다 */
   .pending-works{max-width:560px; margin:0 auto 26px;}
   .pending-works .inner{padding:20px 22px;}
-  .pending-works h3{margin:0 0 4px; font-size:15px; font-weight:900;}
-  .pw-hint{margin:0 0 12px; font-size:12.5px; color:var(--ink-soft);}
+  .pending-works h3{margin:0 0 4px; font-size:var(--t3); font-weight:900;}
+  .pw-hint{margin:0 0 12px; font-size:var(--t2); color:var(--ink-soft);}
   .pw-row{display:flex; gap:12px; align-items:flex-start; padding:12px 0;
     border-top:2px dashed rgba(47,42,36,.16);}
   .pw-row img{width:72px; height:72px; object-fit:contain; background:#fff;
     border:2px solid var(--ink); flex:0 0 auto; image-rendering:pixelated;}
   .pw-main{flex:1; display:flex; flex-direction:column; gap:2px; min-width:0;}
-  .pw-main b{font-size:14px;}
-  .pw-meta{font-size:11.5px; color:var(--ink-soft);}
-  .pw-q{font-size:12.5px; color:var(--ink-soft); line-height:1.6;}
+  .pw-main b{font-size:var(--t3);}
+  .pw-meta{font-size:var(--t1); color:var(--ink-soft);}
+  .pw-q{font-size:var(--t2); color:var(--ink-soft); line-height:1.6;}
   .pw-acts{display:flex; flex-direction:column; gap:6px; flex:0 0 auto;}
 
   /* 그날 있었던 일 — 날짜가 같은 일기와 이벤트를 스스로 찾아 붙인다 */
   .thatday{margin:16px 0 0; padding-top:14px; border-top:2px dashed rgba(47,42,36,.3);}
-  .thatday .lab{display:block; font-size:11.5px; font-weight:800; letter-spacing:.04em;
+  .thatday .lab{display:block; font-size:var(--t1); font-weight:800; letter-spacing:.04em;
     color:var(--ink-soft); margin-bottom:9px;}
   .thatday a{display:flex; align-items:baseline; gap:8px; text-decoration:none; color:var(--ink);
-    font-size:13.5px; font-weight:700; padding:8px 10px; margin-bottom:6px;
+    font-size:var(--t3); font-weight:700; padding:8px 10px; margin-bottom:6px;
     border:2px solid var(--ink); background:var(--cream);}
   .thatday a:last-child{margin-bottom:0;}
   .thatday a:hover{background:var(--lemon);}
-  .thatday a .who{font-size:11.5px; font-weight:800; color:var(--ink-soft);}
+  .thatday a .who{font-size:var(--t1); font-weight:800; color:var(--ink-soft);}
 
   /* 나중에 덧붙이기 — 올릴 때가 아니라 생각났을 때 적을 수 있어야 채워진다 */
   .addnote{margin:14px 0 0;}
   .addnote .fields{margin-top:10px;}
-  .addnote label{display:block; font-size:11.5px; font-weight:800; margin:10px 0 5px;}
-  .addnote textarea{width:100%; min-height:62px; font-size:13.5px;}
+  .addnote label{display:block; font-size:var(--t1); font-weight:800; margin:10px 0 5px;}
+  .addnote textarea{width:100%; min-height:62px; font-size:var(--t3);}
   .addnote .row{display:flex; gap:8px; margin-top:12px;}
 
   /* 아이 목소리 — 작품 설명을 글 대신 말로 */
   .voice{margin:16px 0 0; padding:14px 16px; border:var(--px) solid var(--ink);
     background:var(--cream);}
-  .voice .lab{display:block; font-size:11.5px; font-weight:800; letter-spacing:.04em;
+  .voice .lab{display:block; font-size:var(--t1); font-weight:800; letter-spacing:.04em;
     color:var(--ink-soft); margin-bottom:9px;}
   .voice audio{width:100%; display:block;}
   .voice .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;}
   .voice .row:first-child{margin-top:0;}
-  .voice .hintline{font-size:12px; line-height:1.6; color:var(--ink-soft); margin:9px 0 0;}
+  .voice .hintline{font-size:var(--t1); line-height:1.6; color:var(--ink-soft); margin:9px 0 0;}
   .voice .rec-dot{display:inline-block; width:9px; height:9px; background:#c0392b;
     margin-right:7px; vertical-align:1px;}
   @media (prefers-reduced-motion: no-preference){
     .voice .rec-dot{animation:recblink 1s steps(2, jump-none) infinite;}
   }
   @keyframes recblink{50%{opacity:.15;}}
-  .voice .timer{font-variant-numeric:tabular-nums; font-weight:800; font-size:14px;}
+  .voice .timer{font-variant-numeric:tabular-nums; font-weight:800; font-size:var(--t3);}
   /* .yt-card · .yt-frame · .yt-play · .yt-mark 는 style.css 에 있다 (여러 화면이 함께 씀) */
   .modal-box .yt-prev{position:relative; aspect-ratio:16/9; background:#000; overflow:hidden;}
   .modal-box .yt-prev img{width:100%; height:100%; object-fit:cover; display:block;}
@@ -203,26 +203,77 @@
   .filters .dot-btn[data-filter="youtube"].on{background:#d0342a; color:#fff;}
 
   .gal-thumb .has-voice{position:absolute; left:8px; bottom:8px; z-index:2;
-    background:var(--cream); border:2px solid var(--ink); font-size:12px;
+    background:var(--cream); border:2px solid var(--ink); font-size:var(--t1);
     padding:2px 6px; line-height:1.4;}
   /* 비공개 작품 표시 — 부모에게만 보인다 */
   .gal-thumb .gal-lock{position:absolute; left:8px; top:8px; z-index:2;
-    background:var(--cream); border:2px solid var(--ink); font-size:12px;
+    background:var(--cream); border:2px solid var(--ink); font-size:var(--t1);
     padding:2px 6px; line-height:1.4;}
 
-  .work-box .go-event{display:inline-block; font-size:13px; font-weight:800;
+  .work-box .go-event{display:inline-block; font-size:var(--t2); font-weight:800;
     border:2px solid var(--ink); background:var(--lemon); color:var(--ink);
     padding:7px 12px; text-decoration:none;}
   .work-sfx{
     border:2px solid var(--ink); background:var(--lemon); color:var(--ink);
-    font-family:inherit; font-size:11.5px; font-weight:800; padding:2px 8px;
+    font-family:inherit; font-size:var(--t1); font-weight:800; padding:2px 8px;
     cursor:pointer; margin-left:6px;
   }
   .work-sfx:active{transform:translate(1px,1px);}
   .work-nav{display:flex; justify-content:space-between; gap:10px; margin-top:18px;}
   .work-close{position:fixed; top:14px; right:16px; z-index:121;
     border:var(--px) solid var(--ink); background:var(--cream); color:var(--ink);
-    font-size:16px; font-weight:900; width:42px; height:42px; cursor:pointer;}
+    font-size:var(--t3); font-weight:900; width:42px; height:42px; cursor:pointer;}
+  /* ===== 쪽 전체가 전시실 안이다 =====
+     위: 방의 벽과 바닥이 화면 끝까지 이어진다(.hall, pages/museum-hall.js 가 그린다).
+     아래: 한 층 아래 벽. 작품마다 액자와 이름표로 건다. 벽 색은 방과 같은 해·때를 따른다(main 의 data-phase). */
+  main{position:relative; --works-wall:#efe8da; --tone:var(--works-wall);
+    background:linear-gradient(#8a7a68 0 2px, #4a4038 2px 12px, #a98a62 12px 14px, #cfb088 14px) bottom / 100% 58px no-repeat, var(--tone);
+    padding-bottom:104px !important;}
+  main[data-phase="dusk"]{--tone:color-mix(in srgb, var(--works-wall) 84%, #7a3a20);}
+  main[data-phase="night"]{--tone:color-mix(in srgb, var(--works-wall) 58%, #1c2148);}
+  main[data-phase="concert"]{--tone:#6a3a48;}
+  main > .wrap{position:relative; z-index:1;}
+  .hall{position:absolute; left:0; top:0; width:100%; overflow:hidden; z-index:0; pointer-events:none;}
+  .hall canvas{position:absolute; display:block; image-rendering:pixelated;}
+  .hall i{position:absolute; inset:0; background:#0e081e; opacity:0;}
+  /* 층과 층 사이 — 아래층 천장 몰딩과 조명 레일 */
+  .hall b{position:absolute; left:0; right:0; bottom:0; height:22px;
+    background:linear-gradient(#5a4634 0 3px, #f8f3e8 3px 9px, #cdbfa6 9px 12px, #3a3634 12px 18px, rgba(0,0,0,.2) 18px);}
+  main[data-hall="light"] .museum-msg{color:var(--ink); font-weight:600;}
+  main[data-hall="dark"] .museum-msg, main[data-hall="dark"] .section-head p{color:#fff3dc; font-weight:600; text-shadow:0 1px 2px rgba(0,0,0,.6);}
+  main[data-hall="light"] .section-head p{color:var(--ink); font-weight:600;}
+  main[data-phase="night"] .empty-msg, main[data-phase="concert"] .empty-msg{color:#fff3dc;}
+  #rooms{margin-bottom:68px;}
+
+  /* 벽에 건 액자 — 못과 줄, 아이 색 틀, 흰 대지, 아래에 이름표 */
+  .gal-grid{grid-template-columns:repeat(auto-fill, minmax(192px, 1fr)); gap:30px 26px;}
+  .work-frame{--fr:#ffd979; --hi:#fff0bd; --lo:#cf9f38; padding:18px 2px 0; background:none; display:flex; flex-direction:column; align-items:center;}
+  .work-frame.sua{--fr:#ff8d97; --hi:#ffc3c8; --lo:#cc5a67;}
+  .work-frame.yona{--fr:#74cbb8; --hi:#b7e8dc; --lo:#3f927f;}
+  .work-frame::before{content:''; position:absolute; top:0; left:50%; width:60px; height:20px; margin-left:-30px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10' shape-rendering='crispEdges'%3E%3Cpath d='M14 3h2v1h2v1h2v1h2v1h2v1h2v1h2v1h-4V9h-2V8h-2V7h-2V6h-2V5h-2v1h-2v1h-2v1H8v1H6v1H2V9h2V8h2V7h2V6h2V5h2V4h2z' fill='%235a4634'/%3E%3Cpath d='M13 0h4v4h-4z' fill='%232f2a24'/%3E%3Cpath d='M14 1h2v2h-2z' fill='%23c9a24a'/%3E%3C/svg%3E") center / 60px 20px no-repeat;}
+  .work-frame .gal-thumb{width:100%; padding:9px; background:#fffdf7; border:9px solid; border-color:var(--hi) var(--lo) var(--lo) var(--hi);
+    box-shadow:0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink), 5px 8px 0 2px rgba(47,42,36,.2);
+    transform-origin:50% -14px; transition:transform .18s steps(3);}
+  .work-frame .gal-thumb > img, .work-frame .gal-thumb > video{display:block; background:var(--hi);}
+  .work-frame:hover .gal-thumb{transform:rotate(-1.2deg);}
+  .work-frame:hover .gal-cap{color:var(--coral-ink);}
+  .gal-plate{position:relative; width:calc(100% - 26px); margin-top:15px; padding:9px 13px 10px; background:#fffaf0; text-align:center;
+    border:2px solid var(--ink); box-shadow:2px 3px 0 rgba(47,42,36,.2);}
+  /* 이름표를 박은 놋쇠 못 둘 */
+  .gal-plate::before, .gal-plate::after{content:''; position:absolute; top:50%; width:4px; height:4px; margin-top:-2px; background:#c9a24a;}
+  .gal-plate::before{left:4px;}
+  .gal-plate::after{right:4px;}
+  .gal-plate .gal-cap{margin-top:0;}
+  .gal-plate .gal-sub{margin-top:6px;}
+  @media (max-width:560px){
+    .gal-grid{grid-template-columns:repeat(2, minmax(0, 1fr)); gap:22px 12px;}
+    .work-frame{padding:16px 0 0;}
+    .work-frame .gal-thumb{padding:5px; border-width:6px;}
+    .gal-plate{width:calc(100% - 8px); padding:7px 10px 8px;}
+  }
+  @media (prefers-reduced-motion: reduce){ .work-frame:hover .gal-thumb{transform:none;} }
+
   /* 미술관 방 — 업적전시실의 방과 같은 틀 */
   .gallery-room{max-width:1080px; margin:-14px auto 26px;}
   .museum-stage{line-height:0;}
@@ -230,7 +281,7 @@
   .museum{display:block; width:100%; aspect-ratio:512/484; image-rendering:pixelated; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
   .museum:focus-visible{outline:3px solid var(--lemon); outline-offset:2px;}
   .clap-btn.did{background:var(--lemon);}
-  .museum-msg{min-height:1.6em; font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; line-height:1.6; text-align:center;}
+  .museum-msg{min-height:1.6em; font-size:var(--t2); color:var(--ink-soft); margin:8px 0 0; line-height:1.6; text-align:center;}
   .museum-stage{position:relative;}
   .museum-tools{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:8px 0 0;}
   .museum-tools .dot-btn.on{background:var(--lemon);}
@@ -245,7 +296,7 @@
   .concert-player{position:absolute; top:3%; right:2%; width:60%; z-index:3; background:#1a1410; border:3px solid #c9a24a; box-shadow:0 0 0 3px #2a1c10, 0 10px 30px rgba(0,0,0,.45); line-height:1.4;}
   .concert-player.rise{animation:cpRise .38s ease-out;}
   @keyframes cpRise{from{transform:translate(10%,14%) scale(.42); opacity:0;} to{transform:none; opacity:1;}}
-  .cp-bar{display:flex; align-items:center; gap:6px; padding:5px 6px; background:#2a1c10; color:#f0d78a; font-size:12.5px;}
+  .cp-bar{display:flex; align-items:center; gap:6px; padding:5px 6px; background:#2a1c10; color:#f0d78a; font-size:var(--t2);}
   .cp-bar .cp-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .cp-frame{position:relative; aspect-ratio:16/9; min-height:200px; min-width:200px; background:#000;}
   .cp-frame iframe, .cp-frame > div{position:absolute; inset:0; width:100%; height:100%; border:0;}
@@ -325,6 +376,7 @@
 <script src="/pages/kid-art.js?v=0929c"></script>
 <script src="/pages/gallery-room.js"></script>
 <script src="/pages/concert-room.js"></script>
+<script src="/pages/museum-hall.js"></script>
 <script src="/pages/portfolio.js"></script>
 </body>
 </html>

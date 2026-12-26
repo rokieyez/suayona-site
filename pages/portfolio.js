@@ -3,7 +3,6 @@
 // 싣는 순서는 그대로다 — supabase → (compress) → pixel → common → 이 파일.
 
 buildChrome('portfolio');
-buildBackdrop('portfolio');   // 배경 픽셀 겹 (common.js)
 
 const AUTHORS = Object.assign({}, HERO_NAMES, { together:'같이' });   // 정본은 common.js
 // 「그때 몇 살」. 로그인한 가족에게만 생일이 오므로 손님에게는 빈 문자열이다.
@@ -66,12 +65,13 @@ function render(){
   if (window.GALLERY) GALLERY.render(list, i => openWork(list, i), { year: yearFilter, admin: isAdmin });
   // 옆 탭 연주회장 — 같은 목록의 영상이 무대에 오른다. anyVideo: 거르개와 상관없이 영상이 하나라도 있으면 탭을 보인다
   if (window.CONCERT) CONCERT.render(list, i => openWork(list, i), { anyVideo: works.some(w => w.media_type === 'youtube' && w.status !== 'pending') });   // 연도를 넘기면 방이 그 해의 벽지로 옆으로 밀린다. admin 이면 벽 배치 편집
+  if (window.MUSEUM_HALL) MUSEUM_HALL.paint();   // 방 둘레의 벽과 바닥(museum-hall.js)
   grid.innerHTML = '';
   $('#empty').style.display = list.length ? 'none' : 'block';
 
   list.slice(0, shownCount).forEach((w, i) => {
     const card = document.createElement('div');
-    card.className = 'gal-item dot-card hoverable reveal';
+    card.className = 'gal-item work-frame ' + (AUTHORS[w.author] ? w.author : 'together') + ' reveal';   // 액자 색은 방의 액자처럼 아이마다 다르다
     const ytId = w.media_type === 'youtube' ? youtubeId(w.media_url) : '';
     const media = ytId
       // sizes 의 230px 는 일부러 160px 로 줄여 적는다 — 레티나(×2)에서 230px 이라 하면 320 짜리(밀도 1.4)를 모자라다고 보고
@@ -90,13 +90,13 @@ function render(){
         (w.audio_url ? '<span class="has-voice" title="목소리가 담겨 있어요">🔊</span>' : '') +
         (w.is_public === false ? '<span class="gal-lock" title="비공개 — 가족만 볼 수 있어요">🔒</span>' : '') +
       '</div>' +
-      '<div class="gal-cap">' + escapeHTML(w.title) + '</div>' +
+      '<div class="gal-plate"><div class="gal-cap">' + escapeHTML(w.title) + '</div>' +
       story +
       '<div class="gal-sub">' +
         '<span class="tag ' + escapeHTML(w.author) + '">' + (AUTHORS[w.author] || '같이') + '</span>' +
         (w.made_on ? escapeHTML(formatDate(w.made_on)) : '') +
         (agesOf(w.author, w.made_on) ? ' <span class="gal-age">' + escapeHTML(agesOf(w.author, w.made_on)) + '</span>' : '') +
-      '</div>';
+      '</div></div>';
 
     card.addEventListener('click', () => openWork(list, i));
 
@@ -962,7 +962,7 @@ async function showThumbTool(box){
   btn.className = 'dot-btn small';
   btn.textContent = '🗜 작품 사진 ' + missing.length + '개 가볍게 만들기';
   const note = document.createElement('span');
-  note.style.cssText = 'font-size:12.5px; color:var(--ink-soft); margin-left:10px; align-self:center;';
+  note.style.cssText = 'font-size:var(--t2); color:var(--ink-soft); margin-left:10px; align-self:center;';
   box.appendChild(btn);
   box.appendChild(note);
 
@@ -1022,7 +1022,7 @@ async function showOtherThumbTool(box){
   btn.className = 'dot-btn small';
   btn.textContent = '🗜 일기·일정 사진 ' + jobs.length + '개 가볍게 만들기';
   const note = document.createElement('span');
-  note.style.cssText = 'font-size:12.5px; color:var(--ink-soft); margin-left:10px; align-self:center;';
+  note.style.cssText = 'font-size:var(--t2); color:var(--ink-soft); margin-left:10px; align-self:center;';
   box.appendChild(btn); box.appendChild(note);
 
   btn.addEventListener('click', async () => {
@@ -1049,7 +1049,7 @@ async function showOtherThumbTool(box){
 // 예전 삭제들이 남겨 둔 파일을 치운다. 치울 것이 없으면 단추 자체가 안 생긴다.
 async function showCleanupTool(box){
   const note = document.createElement('span');
-  note.style.cssText = 'font-size:12.5px; color:var(--ink-soft); margin-left:10px; align-self:center;';
+  note.style.cssText = 'font-size:var(--t2); color:var(--ink-soft); margin-left:10px; align-self:center;';
 
   let scan;
   try { scan = await findUnusedFiles(); }
@@ -1229,7 +1229,7 @@ function renderAdminArea(){
       '<label class="field">그날 일정과 잇기 (선택)</label>' +
       '<select id="wEvent" aria-label="어느 행사의 작품인지"><option value="">연결 안 함</option></select>' +
       '<label class="field">사진 / 영상 (여러 개 선택 가능)</label>' +
-      '<div style="font-size:11.5px; color:var(--ink-soft); margin:-2px 0 6px; line-height:1.6;">' +
+      '<div style="font-size:var(--t1); color:var(--ink-soft); margin:-2px 0 6px; line-height:1.6;">' +
         '사진은 10MB를 넘을 때만 자동으로 줄여서 올라가요 · 영상은 100MB까지</div>' +
       '<input type="file" id="wFiles" accept="image/*,video/*" multiple>' +
       '<div class="or-line">또는</div>' +

@@ -23,10 +23,10 @@
     flex:1 1 240px; max-width:300px; padding:18px 16px 14px; text-decoration:none; color:inherit;
   }
   .menu-card canvas[data-icon]{width:48px; height:48px; image-rendering:pixelated;}
-  .menu-card h3{margin:0; font-size:16px; font-weight:800;}
-  .menu-card p{margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.6; padding-right:48px;}
-  .menu-card .go{margin-top:auto; padding-top:8px; font-size:11.5px; color:var(--coral-ink); font-weight:800;}
-  .menu-card .num{position:absolute; top:8px; right:10px; font-size:11px; color:var(--ink-soft); opacity:.5;}
+  .menu-card h3{margin:0; font-size:var(--t3); font-weight:800;}
+  .menu-card p{margin:0; font-size:var(--t2); color:var(--ink-soft); line-height:1.6; padding-right:48px;}
+  .menu-card .go{white-space:nowrap; margin-top:auto; padding-top:8px; font-size:12px; color:var(--coral-ink); font-weight:800;}
+  .menu-card .num{position:absolute; top:8px; right:10px; font-size:12px; color:var(--ink-soft); opacity:.5;}
   /* 카드마다 그곳의 친구가 한 마리 서 있다 */
   .menu-card .who{
     position:absolute; right:10px; bottom:10px; width:46px; height:46px;
@@ -36,9 +36,9 @@
     .menu-grid{gap:10px;}
     .menu-card{padding:14px 12px 12px; gap:6px; flex:1 1 calc(50% - 5px); max-width:none;}
     .menu-grid > :last-child:nth-child(odd){flex-basis:100%;}
-    .menu-card h3{font-size:14px;}
-    .menu-card p{font-size:11.5px; line-height:1.55; padding-right:0;}
-    .menu-card .go{font-size:11px; padding-top:6px; padding-right:44px;}
+    .menu-card h3{font-size:var(--t3);}
+    .menu-card p{font-size:var(--t1); line-height:1.55; padding-right:0;}
+    .menu-card .go{font-size:12px; padding-top:6px;}
   }
 </style>
 </head>
@@ -48,7 +48,7 @@
   <div class="wrap">
     <div class="section-head reveal">
       <h1>게임</h1>
-      <p>수아랑 연아랑에서 놀 수 있는 것들이에요. 전부&nbsp;도트로&nbsp;만들었어요</p>
+      <p>수아랑 연아랑에서 놀&nbsp;수&nbsp;있는&nbsp;것들이에요. 전부&nbsp;도트로&nbsp;만들었어요</p>
     </div>
 
     <div class="menu-grid">

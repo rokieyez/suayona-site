@@ -793,6 +793,7 @@ const belowFold = (() => {
       a.appendChild(nm);
       a.style.left = Math.round(l.x * HS) + 'px';
       a.style.top = Math.round(l.y * HS) + 'px';
+      if (l.door) { a.dataset.dx = Math.round(l.door[0] * HS); a.dataset.dy = Math.round(l.door[1] * HS); a.dataset.dot = HS; }   // 그 집 문 자리(px)
       tagBox.appendChild(a);
     });
     moveTags(0);
@@ -3794,44 +3795,66 @@ belowFold(async () => {
   });
 });
 
-// ================= 하단 픽셀 띠 =================
-(function(){
-  const cv = $('#stripCanvas'); const ctx = cv.getContext('2d');
-  let t = 0;
-  function resize(){
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.floor(cv.clientWidth * dpr); cv.height = Math.floor(cv.clientHeight * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
-  }
-  function draw(){
-    const W = cv.clientWidth, H = cv.clientHeight, S = 4;
-    ctx.clearRect(0,0,W,H);
-    drawSkyBands(ctx, W, H, S, [{at:0,color:'#bfe4f7'},{at:1,color:'#eaf6ff'}]);
-    drawHill(ctx, [{freq:2.0,amp:12,phase:1.0}], '#8ccb84', S, H*0.55, W, H);
-    drawHill(ctx, [{freq:1.3,amp:9,phase:3.4}],  '#6fb567', S, H*0.72, W, H);
-    const spacing = 150, offset = (t * 14) % spacing;
-    for (let i = -1; i * spacing < W + spacing; i++) {
-      drawSprite(ctx, SPRITES.tree, Math.round((i*spacing - offset)/S)*S, Math.round((H*0.72 - 48)/S)*S, 3);
-    }
-    for (let i = -1; i * spacing < W + spacing; i++) {
-      drawSprite(ctx, SPRITES.bush, Math.round((i*spacing - offset*0.6 + 70)/S)*S, Math.round((H - 23)/S)*S, 3);
-    }
-  }
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let stripSeen = true;      // 위의 마을과 같은 까닭 — 안 보일 때는 그리지 않는다
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { stripSeen = es[es.length - 1].isIntersecting; }).observe(cv);
-  // 위의 마을과 같은 방식 — 실제 흐른 시간으로 올리고 30fps 이하로만 그린다(까닭은 위에).
-  let lastT = 0;
-  function loop(now){
-    requestAnimationFrame(loop);
-    if (now - lastT < 15) return;
-    const dt = Math.min(0.1, (now - lastT) / 1000) * 0.96;
-    lastT = now;
-    if (stripSeen){ t += dt; draw(); }
-  }
-  window.addEventListener('resize', () => { resize(); draw(); });
-  resize();
-  if (reduce) draw(); else loop(performance.now());
+// ================= 문으로 들어가기 =================
+// 마을에서 이름표를 누르면 그 집 문으로 다가가고, 문 안의 밝은 빛이 화면을 다 채우면 그 쪽으로 넘어간다.
+// 빛이 쪽 바탕(--cream)과 같은 색이라 다음 쪽이 뜰 때 번쩍이지 않는다.
+// 새 탭으로 열기·가운데 단추·움직임 줄이기에서는 끼어들지 않고 보통 링크로 둔다.
+(() => {
+  const tags = $('#heroTags'), box = $('.hero'), canvas = $('#heroCanvas');
+  if (!tags || !box.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let going = false, running = [];
+
+  // 누를 낌새가 보이면 미리 받아 둔다 — 다가가는 동안 다음 쪽이 준비된다
+  const asked = new Set();
+  const ready = e => {
+    const a = e.target.closest('a.tag');
+    if (!a || asked.has(a.href)) return;
+    asked.add(a.href);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href;
+    document.head.appendChild(l);
+  };
+  tags.addEventListener('pointerover', ready);
+  tags.addEventListener('focusin', ready);
+
+  tags.addEventListener('click', e => {
+    const a = e.target.closest('a.tag');
+    if (!a || !a.dataset.dot || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (going) return;
+    going = true;
+    const r = a.getBoundingClientRect(), b = box.getBoundingClientRect(), dot = +a.dataset.dot;
+    const x = r.left + r.width / 2 - b.left + (+a.dataset.dx), y = r.bottom - b.top + (+a.dataset.dy);
+    const w = 11 * dot, h = 19 * dot;                       // 문 한 짝 — 마을 도트로 11×19
+    const door = document.createElement('div');
+    door.className = 'doorway';
+    door.style.cssText = 'left:' + (x - w / 2) + 'px; top:' + (y - h / 2) + 'px; width:' + w + 'px; height:' + h + 'px;';
+    box.appendChild(door);
+    // 문 한가운데에서 가장 먼 모서리까지 덮는 배율
+    const far = Math.max(Math.max(x, b.width - x) / (w * .3), Math.max(y, b.height - y) / (h * .3)) * 1.1;
+    const near = 3.4, ease = 'cubic-bezier(.45,.05,.75,.6)', keep = { duration: 720, fill: 'forwards' };
+    canvas.style.transformOrigin = x + 'px ' + y + 'px';
+    running = [
+      canvas.animate([{ transform: 'scale(1)', easing: ease }, { transform: 'scale(' + near + ')', offset: .66 }, { transform: 'scale(' + near * 1.5 + ')' }], keep),
+      tags.animate([{ opacity: 1 }, { opacity: 0, offset: .2 }, { opacity: 0 }], keep),
+      $('.hero-copy').animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0 }], keep),
+      door.animate([
+        { transform: 'scale(1)', opacity: 0, easing: ease },
+        { opacity: 1, offset: .2 },
+        { transform: 'scale(' + near + ')', offset: .66, easing: 'cubic-bezier(.6,0,.9,.5)' },
+        { transform: 'scale(' + far + ')', opacity: 1 },
+      ], keep),
+    ];
+    const go = () => { location.href = a.href; };
+    running[3].finished.then(go, () => {});                 // 뒤로 가기로 되돌려 멈춘 것이면 가지 않는다
+  });
+
+  // 뒤로 가기로 돌아오면 다가간 채로 멈춰 있으니 되돌린다
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    running.forEach(k => k.cancel()); running = [];
+    $$('.doorway').forEach(d => d.remove());
+    going = false;
+  });
 })();
 
 initReveal();

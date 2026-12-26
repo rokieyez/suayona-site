@@ -632,7 +632,7 @@ function showAdminAddLink(byPanel){
   if (!hidden) return;                              // 모든 날짜가 이미 보이면 굳이 안 띄움
 
   const note = document.createElement('div');
-  note.style.cssText = 'text-align:center; margin:-6px 0 16px; font-size:12.5px; color:var(--ink-soft);';
+  note.style.cssText = 'text-align:center; margin:-6px 0 16px; font-size:var(--t2); color:var(--ink-soft);';
   note.innerHTML =
     '내용이 없는 날짜 ' + hidden + '일은 탭에서 숨겨졌어요 · ' +
     '<a href="./admin.html?slug=' + encodeURIComponent(CONFIG.eventSlug) + '" ' +

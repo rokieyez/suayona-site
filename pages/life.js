@@ -712,7 +712,7 @@ buildChrome('life');
     loaded = true;
     q('#lifeGuest').hidden = fam;
     renderTools(); renderSheet(); renderRoad(); draw();
-    say(loadErr ? '기록을 다 불러오지 못했어요 — 잠시 뒤 다시 열어 주세요' : '아바타를 누르면 그 아이의 기록이 나와요 · 한 번 더 누르면 말해요');
+    say(loadErr ? '기록을 다 불러오지 못했어요 — 잠시 뒤 다시 열어 주세요' : '아바타를 누르면 그 아이의 기록이\u00a0나와요 · 한\u00a0번\u00a0더\u00a0누르면 말해요');
     if (!celebrated && !loadErr){ celebrated = true; celebrate(); birthday(); stampBubble(); }
   }
 

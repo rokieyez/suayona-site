@@ -1854,21 +1854,22 @@ VS.draw = function(env){
   SHADOW_Q = null;
   // 물건들의 발자리, 그린 순서대로(own 의 번호와 같다) — 첫화면이 두 아이를 걸릴 때 밟거나 가려질 자리를 뺀다(render 의 walkable)
   VS.blockers = sorted.map(it => ({ x: it.x, y: it.y, w: it.w, d: it.d }));
+  // door: 이름표에서 그 집 문까지의 거리(도트). 이름표를 누르면 첫화면이 이 문으로 다가간다(pages/index.js 의 '문으로 들어가기')
   VS.labels = [
-    { text: '작품전시실', href: '/portfolio.html', x: 1.5, y: 1.5, z: 78 },   // 2026-09-15 포트폴리오 → 작품전시실(부모 요청)
-    { text: '나들이', href: '/event/', x: 1.55, y: 6.1, z: 100 },
-    { text: '업적전시실', href: '/honors.html', x: 5.45, y: 1.0, z: 82 },   // 2026-09-15 일기장 → 업적전시실(부모 요청). 집 그림(bDiary)은 그대로
-    { text: '모험단', href: '/quest.html', x: 12.3, y: 1.9, z: 132 },
+    { text: '작품전시실', href: '/portfolio.html', x: 1.5, y: 1.5, z: 78, door: [-33, 82] },   // 2026-09-15 포트폴리오 → 작품전시실(부모 요청)
+    { text: '나들이', href: '/event/', x: 1.55, y: 6.1, z: 100, door: [2, 123] },
+    { text: '업적전시실', href: '/honors.html', x: 5.45, y: 1.0, z: 82, door: [-20, 77] },   // 2026-09-15 일기장 → 업적전시실(부모 요청). 집 그림(bDiary)은 그대로
+    { text: '모험단', href: '/quest.html', x: 12.3, y: 1.9, z: 132, door: [-96, 147] },
     // 밭 왼쪽 앞으로 물러나 조금 띄워 둔다. 자리를 세 번 옮겨 가며 쟀다 —
     // (6.5, 9.8, z12) 은 이랑을 43px 덮었고, z 를 28 로 올리자 폰에서 수아를 13px 덮었다.
     // 왼쪽으로 물러나니 둘 다 0 이 됐다(폰 375 · 데스크톱 1265 에서 실측).
-    { text: '농장', href: '/farm.html', x: 5.6, y: 10.7, z: 28 },
-    { text: '그림 그리기', href: '/draw.html', x: 0.7, y: 10.5, z: 52 },   // 이젤이 아이소로 서며 키가 커져(40도트) 꼬리표를 올렸다
-    { text: '가볼 곳', href: '/event/#want', x: 3.2, y: 9.45, z: 48 },
-    { text: '냠냠 시장', href: '/friends.html', x: 5.8, y: 3.85, z: 52 },   // 광장 빨간 과일가게 — 연아 프렌즈 도감(2026-10-04)
-    { text: '게임', href: '/games.html', x: 7.9, y: 3.85, z: 52 },   // 광장 파란 가게 — 메뉴에서 뺀 게임의 새 입구(2026-10-05 부모 요청)
+    { text: '농장', href: '/farm.html', x: 5.6, y: 10.7, z: 28, door: [118, 63] },
+    { text: '그림 그리기', href: '/draw.html', x: 0.7, y: 10.5, z: 52, door: [-2, 21] },   // 이젤이 아이소로 서며 키가 커져(40도트) 꼬리표를 올렸다
+    { text: '가볼 곳', href: '/event/#want', x: 3.2, y: 9.45, z: 48, door: [-16, 18] },
+    { text: '냠냠 시장', href: '/friends.html', x: 5.8, y: 3.85, z: 52, door: [0, 37] },   // 광장 빨간 과일가게 — 연아 프렌즈 도감(2026-10-04)
+    { text: '게임', href: '/games.html', x: 7.9, y: 3.85, z: 52, door: [-10, 36] },   // 광장 파란 가게 — 메뉴에서 뺀 게임의 새 입구(2026-10-05 부모 요청)
     // 하늘에 뜬 안데레 마법학교 — 하늘 그림이라 세상 좌표가 없다. y=0 줄 위의 점으로 바꿔 꼬리표를 단다(proj 를 거꾸로)
-    ...(VS.school ? [{ text: '안데레 마법학교', href: '/andere.html', x: (VS.school.x - ORG.x) / S, y: 0, z: (VS.school.x - ORG.x) / 2 - (VS.school.y - SKY) }] : []),
+    ...(VS.school ? [{ text: '안데레 마법학교', href: '/andere.html', x: (VS.school.x - ORG.x) / S, y: 0, z: (VS.school.x - ORG.x) / 2 - (VS.school.y - SKY), door: [0, 47] }] : []),
   ];
 };
 
@@ -2074,7 +2075,7 @@ function render(o){
       const i = ids[y * w + x];
       return i ? hits[i - 1] : null;
     },
-    labels: VS.labels.map(l => Object.assign({ text: l.text, href: l.href }, pt(l.x, l.y, l.z))),
+    labels: VS.labels.map(l => Object.assign({ text: l.text, href: l.href, door: l.door }, pt(l.x, l.y, l.z))),
     // 아이 둘은 서로도, 광장 가로등과도 안 겹치게 왼쪽으로 벌려 세운다 (도트 그림이 한 칸보다 넓다)
     chars: { sua: pt(4.75, 6.95), yona: pt(6.7, 6.6), chick: pt(7.15, 7.3), easel: pt(0.7, 10.5) },   // 이젤은 강가 — 큰 나무 밑에서는 가려졌다
     // 숨는 자리 일곱 곳 — 낮은 물건(벤치·덤불·술통·화단·건초·성벽) 꼭대기보다 넉 도트 아래에 발을 둔다.

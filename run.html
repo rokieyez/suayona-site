@@ -29,11 +29,11 @@
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
     padding:10px 12px; border-top:3px solid var(--ink); background:var(--cream);
   }
-  .run-bar .run-hint{font-size:12px; font-weight:800; color:var(--ink-soft); margin-left:auto;}
+  .run-bar .run-hint{font-size:var(--t1); font-weight:800; color:var(--ink-soft); margin-left:auto;}
   .run-who{display:flex; gap:6px;}
   /* 손가락으로 누르는 칸이 29px 밖에 안 됐다 — 작은 화면에서 32px 아래는 잘 안 눌린다 */
   .run-who button{
-    font:inherit; font-size:12px; font-weight:800; cursor:pointer;
+    font:inherit; font-size:var(--t1); font-weight:800; cursor:pointer;
     min-height:34px; padding:6px 12px; border:2px solid var(--ink); border-radius:0;
     background:var(--cream); color:var(--ink);
   }
@@ -43,10 +43,10 @@
     padding:10px 12px; border-top:3px solid var(--ink); background:#fff6e9;
   }
   .run-save input{
-    font:inherit; font-size:13px; font-weight:800; width:104px;
+    font:inherit; font-size:var(--t2); font-weight:800; width:104px;
     padding:6px 8px; border:2px solid var(--ink); background:#fff; color:var(--ink);
   }
-  .run-save .run-msg{font-size:12px; font-weight:800; color:var(--ink-soft);}
+  .run-save .run-msg{font-size:var(--t1); font-weight:800; color:var(--ink-soft);}
   .run-save .run-msg.err{color:#c0392b;}
   .run-top{padding:12px; border-top:3px solid var(--ink); background:var(--cream);}
   .run-top-head{
@@ -55,7 +55,7 @@
   }
   .run-top-head .when{display:flex; gap:4px; margin-left:auto;}
   .run-top-head .when button{
-    font:inherit; font-size:11px; font-weight:800; cursor:pointer;
+    font:inherit; font-size:12px; font-weight:800; cursor:pointer;
     padding:3px 9px; border:2px solid var(--ink); background:var(--cream); color:var(--ink);
   }
   .run-top-head .when button.on{background:var(--ink); color:var(--cream);}
@@ -63,7 +63,7 @@
   .run-top ol{margin:0; padding:0; list-style:none; display:grid; gap:3px;}
   .run-top li{
     display:flex; align-items:baseline; gap:8px;
-    font-size:13px; font-weight:800; padding:3px 6px;
+    font-size:var(--t2); font-weight:800; padding:3px 6px;
   }
   .run-top li:nth-child(odd){background:#fff6e9;}
   .run-top li .rk{width:26px; color:var(--ink-soft); font-variant-numeric:tabular-nums;}
@@ -83,7 +83,7 @@
   <div class="wrap run-wrap">
     <div class="section-head reveal">
       <h1>한 번 눌러 뛰기</h1>
-      <p>화면을 톡 누르면 폴짝. 목숨은 하나, 18초마다 배경이 바뀌어요 — 들판에서 천국까지 열 곳. 열&nbsp;곳을 다&nbsp;지나도 계속 빨라져요</p>
+      <p>화면을 톡 누르면 폴짝. 목숨은 하나, 18초마다&nbsp;배경이&nbsp;바뀌어요&nbsp;— 들판에서 천국까지 열 곳. 열&nbsp;곳을 다&nbsp;지나도 계속 빨라져요</p>
     </div>
     <div class="dot-card run-card reveal">
       <div class="run-stage">

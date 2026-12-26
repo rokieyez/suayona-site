@@ -9,10 +9,18 @@
   color-scheme: only light;
 
   --sky:#8ec9ee; --sky-soft:#bfe4f7; --cream:#fffaf2; --paper:#fff6e9;
+  --page:var(--cream);         /* 쪽 바탕 — 아침·저녁·밤에 조금 물든다(맨 아래 '계절과 시간') */
   --ink:#2f2a24; --ink-soft:#6f6558;
   --coral:#ff7f8a; --mint:#6cc7b3; --lemon:#ffd979; --grass:#6fb567;
   /* 도트 한 칸 크기(테두리/그림자용). 2026-09-15 부모 요청으로 4px → 2px: 「머리줄·메뉴·단추 선이 너무 굵다, 연주회장 단추만큼 줄여 줘」 */
   --px:2px;
+  /* 글자 크기 다섯 단계 — 새 글은 이 가운데서 고른다. 전에는 26가지나 됐고 열에 여덟이 14px 보다 작았다(2026-12-26).
+     도트 글꼴(Suayona Dot)만 따로 12·18·24·30·36 을 쓴다(그 사이 값이면 획 굵기가 들쭉날쭉해진다). 시간표와 공부 계획은 칸에 맞춰 잰 값이라 여기 안 묶는다. */
+  --t1:13px;   /* 날짜, 딱지, 표 머리 */
+  --t2:14px;   /* 단추, 덧붙이는 설명 */
+  --t3:16px;   /* 본문 */
+  --t4:20px;   /* 카드와 구간 제목 */
+  --t5:24px;   /* 큰 제목, 숫자 */
   --ink-bg-safe:#5c5448;       /* 배경 겹 위에 맨살로 앉는 글자용 — 크림 대비 7.17:1 */
   --mint-ink:#22705d;          /* 글씨로 쓰는 민트 — #2f8f78 은 종이색 위에서 3.69:1 이었다 */
   --coral-ink:#c03a4b;         /* 글씨로 쓰는 코랄 — 원래 코랄은 종이색 위에서 2.27:1 뿐이다(4.97:1) */
@@ -21,7 +29,7 @@
 *, *::before, *::after{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
 body{
-  margin:0; color:var(--ink); background:var(--cream);
+  margin:0; color:var(--ink); background:var(--page);
   /* 맨 앞은 우리가 자른 벌(158KB 한 파일). 거기 없는 글자만 뒤의 CDN 조각으로 간다.
      같은 프리텐다드라 섞여도 모양이 달라지지 않는다. */
   font-family:'Suayona Icon', 'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -56,7 +64,7 @@ a.dot-card:hover, .dot-card.hoverable:hover{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   padding:12px 22px; border:var(--px) solid var(--ink);
   background:var(--cream); color:var(--ink); text-decoration:none;
-  font-weight:800; font-size:14px; cursor:pointer; font-family:inherit;
+  font-weight:800; font-size:var(--t2); cursor:pointer; font-family:inherit;
   box-shadow:var(--px) var(--px) 0 var(--ink);
   transition:transform .12s steps(2), box-shadow .12s steps(2);
 }
@@ -70,11 +78,11 @@ a.dot-card:hover, .dot-card.hoverable:hover{
    코랄 2.4:1 로 기준(4.5:1)에 한참 못 미친다. 먹빛으로 바꾸면 각각 10.5 / 7.1 / 5.9 이다. */
 .dot-btn.lemon{background:var(--lemon); color:var(--ink);}
 .dot-btn.coral{background:var(--coral); color:var(--ink);}
-.dot-btn.small{padding:7px 14px; font-size:12.5px; box-shadow:2px 2px 0 var(--ink);}
+.dot-btn.small{padding:7px 14px; font-size:var(--t1); box-shadow:2px 2px 0 var(--ink);}
 .dot-btn.danger{background:#fff; color:#c0392b; border-color:#c0392b; box-shadow:var(--px) var(--px) 0 #c0392b;}
 
 input, textarea, select{
-  width:100%; padding:11px 13px; font-size:14px; font-family:inherit;
+  width:100%; padding:11px 13px; font-size:var(--t3); font-family:inherit;
   color:var(--ink); background:#fff;
   border:var(--px) solid var(--ink); border-radius:0;
 }
@@ -111,7 +119,7 @@ footer.site a:focus-visible, .lightbox button:focus-visible, .lightbox a:focus-v
   outline:3px solid var(--lemon); outline-offset:2px;
 }
 textarea{resize:vertical; min-height:120px; line-height:1.7;}
-label.field{display:block; font-size:12px; font-weight:800; color:var(--ink-soft); margin:14px 0 6px;}
+label.field{display:block; font-size:var(--t1); font-weight:800; color:var(--ink-soft); margin:14px 0 6px;}
 label.field:first-of-type{margin-top:0;}
 
 /* ===== 헤더 ===== */
@@ -130,7 +138,7 @@ header.site.hidden{transform:translateY(-100%);}
 .logo-text{font-size:17px; font-weight:700;}
 header.site nav{display:flex; gap:4px;}
 header.site nav a{
-  padding:8px 12px; font-size:13px; font-weight:700; color:var(--ink-soft);
+  padding:8px 12px; font-size:var(--t1); font-weight:700; color:var(--ink-soft);
   text-decoration:none; border:var(--px) solid transparent; white-space:nowrap;
 }
 header.site nav a:hover{color:var(--ink); border-color:var(--ink); background:var(--lemon);}
@@ -141,7 +149,7 @@ header.site nav a.active{color:var(--ink); background:var(--lemon); border-color
    메뉴는 좁아지면 fixed 로 빠지므로, 로그인 단추가 저절로 햄버거 왼편에 붙는다. */
 .hdr-right{display:flex; align-items:center; gap:8px;}
 .hdr-auth{
-  font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer;
+  font-family:inherit; font-size:var(--t1); font-weight:800; cursor:pointer;
   color:var(--ink); background:var(--cream); white-space:nowrap;
   border:var(--px) solid var(--ink); border-radius:0; padding:7px 12px;
   box-shadow:2px 2px 0 var(--ink);
@@ -164,7 +172,7 @@ header.site nav a.active{color:var(--ink); background:var(--lemon); border-color
 .hdr-new{
   position:absolute; top:-6px; right:-5px; min-width:16px; height:16px; padding:0 3px;
   display:flex; align-items:center; justify-content:center;
-  font-size:11px; line-height:1; color:var(--ink); background:var(--coral);
+  font-size:var(--t1); line-height:1; color:var(--ink); background:var(--coral);
   border:2px solid var(--ink); border-radius:999px;
 }
 .hdr-icon:hover{background:var(--lemon);}
@@ -174,7 +182,7 @@ header.site nav a.active{color:var(--ink); background:var(--lemon); border-color
 .nav-new.on-toggle{position:absolute; top:-6px; right:-6px; margin:0;}
 /* 첫 화면 08 카드의 전시실 미리보기 — 아이마다 최근 것 셋의 도트 표시와 셈 */
 .honor-peek{display:flex; flex-direction:column; gap:4px; margin:8px 0 2px;}
-.honor-peek .hp-row{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-soft);}
+.honor-peek .hp-row{display:flex; align-items:center; gap:8px; font-size:var(--t1); color:var(--ink-soft);}
 .honor-peek .hp-name{font-weight:800; min-width:2.2em;}
 .honor-peek .hp-name.sua{color:var(--coral-ink);} .honor-peek .hp-name.yona{color:var(--mint-ink);}
 .honor-peek .hp-n{white-space:nowrap; font-weight:800;}
@@ -202,14 +210,14 @@ header.site nav a.active{color:var(--ink); background:var(--lemon); border-color
     overflow-y:auto; overscroll-behavior:contain; visibility:visible;
     border-bottom-width:var(--px); transition:max-height .3s ease, visibility 0s;
   }
-  header.site nav a{padding:14px 20px; border:none; border-top:2px solid rgba(47,42,36,.12); font-size:14px;}
+  header.site nav a{padding:14px 20px; border:none; border-top:2px solid rgba(47,42,36,.12); font-size:var(--t1);}
   .menu-toggle{display:block;}
 }
 /* 좁은 화면에선 단추와 로고 글씨를 함께 줄여 자리를 낸다.
    하트는 도트 그림이라 캔버스 크기는 건드리지 않는다 — 정수 배율이 아니면 뭉개진다.
    이렇게 하면 흔한 휴대폰 폭(360·375·390·412)에서 이름이 그대로 남는다. */
 @media (max-width:430px){
-  .hdr-auth{padding:7px 9px; font-size:12px;}
+  .hdr-auth{padding:7px 9px; font-size:var(--t1);}
   .hdr-icon{padding:7px 8px; font-size:14px;}
   .hdr-right{gap:6px;}
   .logo{gap:7px;}
@@ -238,14 +246,14 @@ canvas{-webkit-tap-highlight-color:transparent;}
 }
 .auth-modal[hidden]{display:none;}
 .auth-in{position:relative; width:100%; max-width:340px; padding:24px 24px 20px;}
-.auth-in h4{margin:0 0 16px; font-size:17px; font-weight:900;}
+.auth-in h4{margin:0 0 16px; font-size:var(--t4); font-weight:900;}
 .auth-x{
   position:absolute; top:8px; right:8px; padding:8px; cursor:pointer;
-  border:none; background:none; font-family:inherit; font-size:15px; line-height:1;
+  border:none; background:none; font-family:inherit; font-size:var(--t4); line-height:1;
   color:var(--ink-soft);
 }
 .auth-x:hover{color:var(--ink);}
-.auth-who{margin:0 0 16px; font-size:13.5px; line-height:1.75; color:var(--ink-soft);}
+.auth-who{margin:0 0 16px; font-size:var(--t3); line-height:1.75; color:var(--ink-soft);}
 /* 창 안에서는 로그인 상자의 테두리를 지운다 — 카드 안의 카드가 되지 않도록 */
 #authBody .login-box{max-width:none; margin:0; border:none; box-shadow:none; background:none;}
 #authBody .login-box .inner{padding:0;}
@@ -277,7 +285,7 @@ canvas{-webkit-tap-highlight-color:transparent;}
 .page-top{padding-top:calc(var(--header-h) + 18px);}
 .section-head{text-align:center; margin-bottom:38px;}
 .section-head .eyebrow{
-  display:inline-block; font-size:11px; padding:5px 12px; margin-bottom:12px;
+  display:inline-block; font-size:var(--t1); padding:5px 12px; margin-bottom:12px;
   background:var(--mint); color:var(--ink); border:var(--px) solid var(--ink);
 }
 /* 제목은 나무 간판이다. 첫 화면 마을의 이름표, 냠냠 시장 간판과 한 식구로 — 2026-12-26 에 제목 위의
@@ -298,7 +306,7 @@ canvas{-webkit-tap-highlight-color:transparent;}
   box-shadow:inset 0 2px 0 #b98a5c, inset 0 -2px 0 #6b4427, 0 4px 0 rgba(47,42,36,.22);
 }
 .section-head h1{font-size:36px;}
-.section-head h2{font-size:24px; margin-bottom:26px;}
+.section-head h2{font-size:var(--t5); margin-bottom:26px;}
 .page-top .section-head h1, .section-head.hang h1{margin-top:22px;}      /* hang: page-top 을 안 쓰는 나들이 쪽 */
 /* 밧줄 — 머리글 밑에서 내려온다(머리글이 위에 있어 윗부분은 가려진다) */
 .page-top .section-head h1::before, .section-head.hang h1::before{
@@ -321,7 +329,7 @@ canvas{-webkit-tap-highlight-color:transparent;}
 }
 /* 넓은 화면에서 이 소개글이 상자 폭(920px)을 다 쓰면 한 줄에 아흔 자가 넘어간다.
    눈이 다음 줄 첫머리를 못 찾는 길이다 — 서른몇 자에서 끊는다. 1em 이 한글 한 자다. */
-.section-head p{margin:0 auto; max-width:38em; color:var(--ink-soft); font-size:14.5px; line-height:1.7;}
+.section-head p{margin:0 auto; max-width:38em; color:var(--ink-soft); font-size:var(--t3); line-height:1.7;}
 
 /* 스크롤 등장 */
 /* 여러 쪽이 자료를 다 받은 뒤에야 initReveal() 을 부른다. 신호가 약하면 머리글 아래가 한참 빈 화면이라,
@@ -338,10 +346,11 @@ html:not(.reveal-on) .reveal{animation:reveal-safe .01s 4s forwards;}
 
 /* ===== 푸터 ===== */
 footer.site{
-  background:var(--ink); color:#e9e2d6; padding:34px 20px; text-align:center;
-  font-size:12.5px; line-height:1.9;
+  position:relative; background:var(--ink); color:#e9e2d6; padding:34px 20px; text-align:center;
+  font-size:var(--t2); line-height:1.9;
 }
 footer.site a{color:var(--lemon); text-decoration:none;}
+footer.site .pixel{font-size:12px;}
 footer.site canvas{display:inline-block; vertical-align:middle; image-rendering:pixelated;}
 .foot-link{display:inline-flex; transition:transform .15s steps(2);}
 .foot-link:hover{transform:translateY(-3px);}
@@ -349,10 +358,10 @@ footer.site canvas{display:inline-block; vertical-align:middle; image-rendering:
 /* ===== 관리자(로그인) 영역 ===== */
 .login-box{max-width:340px; margin:0 auto 26px;}
 .login-box .inner{padding:22px;}
-.msg{font-size:12.5px; margin-top:10px; min-height:1em; color:var(--ink-soft);}
+.msg{font-size:var(--t2); margin-top:10px; min-height:1em; color:var(--ink-soft);}
 .msg.ok{color:#1f7a3d;}
 .msg.err{color:#c0392b;}
-.empty-msg{text-align:center; padding:44px 10px; color:var(--ink-soft); font-size:13.5px;}
+.empty-msg{text-align:center; padding:44px 10px; color:var(--ink-soft); font-size:var(--t3);}
 
 /* ===== 갤러리 격자 (포트폴리오) ===== */
 .gal-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:16px;}
@@ -362,22 +371,22 @@ footer.site canvas{display:inline-block; vertical-align:middle; image-rendering:
 @media (max-width:560px){
   .gal-grid{grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
   .gal-item{padding:7px;}
-  .gal-cap{margin-top:6px; font-size:11.5px; line-height:1.4;}
-  .gal-sub{font-size:11px;}
-  .gal-del, .gal-edit{width:22px; height:22px; font-size:11px;}
+  .gal-cap{margin-top:6px; font-size:var(--t1); line-height:1.4;}
+  .gal-sub{font-size:var(--t1);}
+  .gal-del, .gal-edit{width:22px; height:22px; font-size:var(--t1);}
   .gal-edit{right:30px;}
 }
 .gal-item{position:relative; padding:10px; background:var(--paper); cursor:pointer;}
 .gal-thumb{position:relative; aspect-ratio:1; overflow:hidden; background:#000; border:2px solid var(--ink);}
 .gal-thumb img, .gal-thumb video{width:100%; height:100%; object-fit:cover;}
-.gal-cap{margin-top:8px; font-size:12.5px; font-weight:700; line-height:1.45;}
-.gal-sub{margin-top:2px; font-size:11px; color:var(--ink-soft);}
+.gal-cap{margin-top:8px; font-size:var(--t2); font-weight:700; line-height:1.45;}
+.gal-sub{margin-top:2px; font-size:var(--t1); color:var(--ink-soft);}
 /* 작품 목록의 「그때 몇 살」 — 가족이 로그인했을 때만 붙는다 */
-.gal-age{display:inline-block; margin-left:4px; padding:1px 5px; border:1.5px solid var(--ink-soft); border-radius:6px; font-size:11px; color:var(--ink-soft);}
+.gal-age{display:inline-block; margin-left:4px; padding:1px 5px; border:1.5px solid var(--ink-soft); border-radius:6px; font-size:var(--t1); color:var(--ink-soft);}
 .gal-del, .gal-edit{
   position:absolute; top:4px; width:26px; height:26px; z-index:2;
   border:2px solid var(--ink); background:#fff; cursor:pointer;
-  font-size:13px; line-height:1; font-weight:800;
+  font-size:var(--t2); line-height:1; font-weight:800;
 }
 .gal-del{right:4px; color:#c0392b;}
 .gal-edit{right:34px; color:var(--ink);}
@@ -399,12 +408,12 @@ footer.site canvas{display:inline-block; vertical-align:middle; image-rendering:
 }
 .modal-box{width:100%; max-width:460px; margin:auto;}
 .modal-box .inner{padding:22px;}
-.modal-box h3{margin:0 0 14px; font-size:15px; font-weight:800;}
+.modal-box h3{margin:0 0 14px; font-size:var(--t3); font-weight:800;}
 .modal-box .preview{width:100%; border:2px solid var(--ink); margin-bottom:8px;}
 .modal-actions{display:flex; gap:8px; margin-top:18px;}
 .modal-actions .dot-btn{flex:1;}
 .tag{
-  display:inline-block; font-size:11px; padding:3px 8px; margin-right:4px;
+  display:inline-block; font-size:var(--t1); padding:3px 8px; margin-right:4px;
   border:2px solid var(--ink); background:var(--lemon); color:var(--ink);
 }   /* 글씨색을 안 정해 두면 부모의 흐린 글씨색을 물려받아 레몬 위에서 4.2:1 이 된다 */
 .tag.sua{background:var(--coral); color:var(--ink);}
@@ -438,7 +447,7 @@ footer.site canvas{display:inline-block; vertical-align:middle; image-rendering:
    버튼과 같은 모양을 주지 않는다. */
 .yearbook-link{
   display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
-  padding:7px 14px; font-size:12.5px; font-weight:800; text-decoration:none;
+  padding:7px 14px; font-size:var(--t2); font-weight:800; text-decoration:none;
   color:var(--ink); background:var(--lemon);
   border:var(--px) solid var(--ink); box-shadow:2px 2px 0 var(--ink);
   transition:transform .12s steps(2), box-shadow .12s steps(2);
@@ -460,17 +469,17 @@ body.lb-open header.site{opacity:0; pointer-events:none;}
 /* width:auto + max-width:100% → 화면보다 큰 사진은 가로에 꽉 채우되,
    작은 사진은 원본 크기를 넘겨 늘리지 않음 */
 .lightbox img, .lightbox video{width:auto; max-width:100%; height:auto; max-height:none; border:none;}
-.lightbox-cap{color:#fff; font-size:13px; padding:14px 20px 30px; width:100%; text-align:center; opacity:.9;}
+.lightbox-cap{color:#fff; font-size:var(--t2); padding:14px 20px 30px; width:100%; text-align:center; opacity:.9;}
 .lightbox-nav{
   position:fixed; top:50%; transform:translateY(-50%); z-index:101;
   width:44px; height:44px; border:var(--px) solid #fff; background:rgba(255,255,255,.14);
-  color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:var(--t4); cursor:pointer; display:flex; align-items:center; justify-content:center;
 }
 .lightbox-nav.prev{left:12px;} .lightbox-nav.next{right:12px;}
 .lightbox-nav[hidden]{display:none;}
 .lightbox-close{position:fixed; top:16px; right:16px; z-index:101;}
 @media (max-width:520px){
-  .lightbox-nav{width:38px; height:38px; font-size:19px;}
+  .lightbox-nav{width:38px; height:38px; font-size:var(--t4);}
   .lightbox-nav.prev{left:6px;} .lightbox-nav.next{right:6px;}
 }
 
@@ -478,9 +487,9 @@ body.lb-open header.site{opacity:0; pointer-events:none;}
 .post{padding:20px 22px; margin-bottom:14px;}
 /* 글 하나하나가 쪽 제목(h1) 바로 아래 층이라 h2 다. 크기는 그대로 둔다 —
    브라우저 기본 h2 는 훨씬 커서 그대로 두면 글자만 커진다. */
-.post h2, .post h3{margin:0 0 6px; font-size:17px; font-weight:800;}
-.post .meta{font-size:11.5px; color:var(--ink-soft); margin-bottom:10px;}
-.post .body{font-size:14px; line-height:1.8; white-space:pre-line; color:var(--ink);}
+.post h2, .post h3{margin:0 0 6px; font-size:var(--t4); font-weight:800;}
+.post .meta{font-size:var(--t1); color:var(--ink-soft); margin-bottom:10px;}
+.post .body{font-size:var(--t3); line-height:1.8; white-space:pre-line; color:var(--ink);}
 .post .post-img{
   width:100%; margin-top:12px; border:2px solid var(--ink);
   cursor:zoom-in; transition:transform .15s steps(2);
@@ -527,15 +536,15 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
    이벤트 페이지는 자기 색 변수(--accent 등)를 따로 쓰므로 그쪽 값을 먼저 보고,
    없으면 메인 사이트 토큰으로 떨어지게 var() 를 두 겹으로 씀. */
 .note-content{--nc-ink:var(--ink); --nc-soft:var(--ink-soft); --nc-accent:var(--coral-ink);}      /* 소제목·링크 글씨에 쓰인다 — 밝은 코랄은 2.27:1 */
-.note-heading{font-size:17px; font-weight:900; margin:18px 0 8px; color:var(--nc-ink);}
+.note-heading{font-size:var(--t4); font-weight:900; margin:18px 0 8px; color:var(--nc-ink);}
 .note-content .note-heading:first-child{margin-top:0;}
-.note-subheading{font-size:14.5px; font-weight:800; margin:14px 0 6px; color:var(--nc-accent);}
-.note-minorheading{font-size:13.5px; font-weight:800; margin:12px 0 5px; color:var(--nc-soft);}
-.note-para{font-size:14px; line-height:1.8; color:var(--nc-ink); margin:0 0 12px; white-space:pre-line;}
-.note-list{margin:0 0 12px; padding-left:22px; font-size:14px; line-height:1.85; color:var(--nc-ink);}
+.note-subheading{font-size:var(--t3); font-weight:800; margin:14px 0 6px; color:var(--nc-accent);}
+.note-minorheading{font-size:var(--t3); font-weight:800; margin:12px 0 5px; color:var(--nc-soft);}
+.note-para{font-size:var(--t3); line-height:1.8; color:var(--nc-ink); margin:0 0 12px; white-space:pre-line;}
+.note-list{margin:0 0 12px; padding-left:22px; font-size:var(--t3); line-height:1.85; color:var(--nc-ink);}
 .note-list li{margin-bottom:3px;}
 .note-quote{margin:0 0 14px; padding:10px 14px; border-left:var(--px) solid var(--nc-accent);
-  background:rgba(47,42,36,.05); font-size:14px; line-height:1.8; color:var(--nc-ink);}
+  background:rgba(47,42,36,.05); font-size:var(--t3); line-height:1.8; color:var(--nc-ink);}
 .note-hr{border:none; border-top:2px solid rgba(47,42,36,.16); margin:18px 0;}
 .note-mark{background:var(--lemon); color:#2f2a24; padding:0 2px;}
 .note-link{color:var(--nc-accent); text-decoration:underline; text-underline-offset:2px;}
@@ -543,10 +552,10 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
 .note-img-wrap{margin:0 0 14px;}
 .note-img{display:block; width:100%; border:var(--px) solid var(--ink);}
 .note-table-wrap{overflow-x:auto; margin:0 0 16px; border:var(--px) solid var(--ink);}
-.note-table{width:100%; border-collapse:collapse; font-size:13.5px; background:var(--paper);}
+.note-table{width:100%; border-collapse:collapse; font-size:var(--t3); background:var(--paper);}
 .note-table th, .note-table td{padding:10px 12px; text-align:left;
   border-bottom:2px solid rgba(47,42,36,.14); white-space:pre-line;}
-.note-table th{background:var(--sky-soft); color:#2f2a24; font-weight:900; font-size:12.5px;
+.note-table th{background:var(--sky-soft); color:#2f2a24; font-weight:900; font-size:var(--t2);
   border-bottom:var(--px) solid var(--ink);}
 .note-table tr:last-child td{border-bottom:none;}
 
@@ -554,7 +563,7 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
 .fmt-bar{display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:7px;
   border:var(--px) solid var(--ink); border-bottom:none; background:var(--cream);}
 .fmt-bar button{border:2px solid var(--ink); background:var(--paper); color:var(--ink);
-  padding:5px 9px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer;
+  padding:5px 9px; font-size:var(--t2); font-weight:800; font-family:inherit; cursor:pointer;
   line-height:1.3;}
 .fmt-bar button:hover{background:var(--lemon);}
 .fmt-bar button:active{transform:translate(1px,1px);}
@@ -569,9 +578,9 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
 .grid-pick .cells{display:grid; grid-template-columns:repeat(6, 18px); gap:3px;}
 .grid-pick i{display:block; width:18px; height:18px; border:2px solid var(--ink); cursor:pointer;}
 .grid-pick i.on{background:var(--coral); border-color:var(--ink);}
-.grid-pick .cap{margin-top:7px; font-size:11.5px; font-weight:800; color:var(--ink-soft); text-align:center;}
+.grid-pick .cap{margin-top:7px; font-size:var(--t1); font-weight:800; color:var(--ink-soft); text-align:center;}
 .fmt-preview{margin-top:10px; padding:14px 16px; border:var(--px) dashed var(--ink); background:var(--paper);}
-.fmt-preview .cap{font-size:11.5px; font-weight:900; color:var(--coral-ink); margin-bottom:8px;}
+.fmt-preview .cap{font-size:var(--t1); font-weight:900; color:var(--coral-ink); margin-bottom:8px;}
 
 /* ===== 유튜브 영상 =====
    글 안에 홀로 놓인 유튜브 주소가 이 칸이 된다. 눌러야 재생기를 불러온다 —
@@ -601,7 +610,7 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
 /* 그림만 보면 사진과 구별이 안 되니 모서리에 띠를 하나 */
 .yt-mark{
   position:absolute; left:0; top:0; z-index:2; background:#d0342a; color:#fff;
-  font-size:11px; font-weight:800; padding:3px 7px; border:2px solid var(--ink);
+  font-size:var(--t1); font-weight:800; padding:3px 7px; border:2px solid var(--ink);
   pointer-events:none;
 }
 .note-video{margin:14px 0;}
@@ -617,3 +626,36 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
 .auth-x, .work-close, .lightbox-close, .gal-del, .gallery-del, .ico{
   font-family:'Suayona Icon', 'Suayona Sans', system-ui, -apple-system, sans-serif;
 }
+
+/* ===== 계절과 시간 =====
+   common.js 가 <html> 에 data-season(spring·summer·autumn·winter)과 data-phase(dawn·day·dusk·night)를 달아 둔다.
+   주소 뒤에 ?season=winter&phase=dusk 를 붙이면 그 모습으로 볼 수 있다.
+   바탕(--page)만 물들이고 카드·단추 색(--cream·--paper)은 그대로 두어 글씨가 흐려지지 않는다. */
+html[data-phase="dawn"]{--page:#fcf0ef;}
+html[data-phase="dusk"]{--page:#ffebd9;}
+html[data-phase="night"]{--page:#eeedf6;}
+
+/* 겨울 — 카드와 나무 간판에 눈이 쌓인다. 그림 한 칸이 2px 이고, 양 끝은 그대로 두고 가운데만 되풀이한다.
+   실내(전시실·시간표·교실)와 땅속(첫화면 아래)·떠 있는 창에는 안 쌓인다 */
+html[data-season] :where(.dot-card){position:relative;}
+html[data-season="winter"]:not([data-indoor]) :is(.dot-card:not(.auth-in, .modal-box, .sheet-in, .find-row, .nb))::after,
+html[data-season="winter"]:not([data-indoor]) .section-head h1::after{
+  content:''; position:absolute; z-index:1; left:-4px; right:-4px; top:-14px; height:20px; pointer-events:none;
+  border:0 solid transparent; border-width:0 16px; border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='20' viewBox='0 0 72 10' shape-rendering='crispEdges'%3E%3Cpath fill='%232f2a24' d='M14 0h1v1h-1zM30 0h1v1h-1zM10 1h4v1h-4zM15 1h7v1h-7zM23 1h7v1h-7zM31 1h4v1h-4zM4 2h6v1h-6zM22 2h1v1h-1zM35 2h3v1h-3zM50 2h1v1h-1zM63 2h5v1h-5zM2 3h2v1h-2zM38 3h4v1h-4zM43 3h7v1h-7zM51 3h7v1h-7zM59 3h4v1h-4zM68 3h2v1h-2zM1 4h1v1h-1zM42 4h1v1h-1zM58 4h1v1h-1zM70 4h1v1h-1zM1 5h1v1h-1zM70 5h1v1h-1zM0 6h1v1h-1zM71 6h1v1h-1zM0 7h1v1h-1zM71 7h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M14 1h1v1h-1zM30 1h1v1h-1zM10 2h12v1h-12zM23 2h12v1h-12zM4 3h34v1h-34zM50 3h1v1h-1zM63 3h5v1h-5zM2 4h40v1h-40zM43 4h15v1h-15zM59 4h11v1h-11zM2 5h68v1h-68zM1 6h70v1h-70zM3 7h1v1h-1zM9 7h5v1h-5zM32 7h3v1h-3zM38 7h1v1h-1zM40 7h2v1h-2zM45 7h2v1h-2zM66 7h4v1h-4zM10 8h3v1h-3zM67 8h2v1h-2z'/%3E%3Cpath fill='%23e6f1f8' d='M1 7h2v1h-2zM8 7h1v1h-1zM14 7h1v1h-1zM35 7h3v1h-3zM42 7h3v1h-3zM63 7h1v1h-1zM70 7h1v1h-1zM9 8h1v1h-1z'/%3E%3Cpath fill='%23bcd6e6' d='M4 7h4v1h-4zM15 7h17v1h-17zM39 7h1v1h-1zM47 7h16v1h-16zM64 7h2v1h-2zM1 8h3v1h-3zM8 8h1v1h-1zM13 8h2v1h-2zM32 8h7v1h-7zM40 8h7v1h-7zM63 8h1v1h-1zM66 8h1v1h-1zM69 8h2v1h-2zM9 9h4v1h-4zM67 9h2v1h-2z'/%3E%3C/svg%3E") 0 8 fill / 0 16px round;
+}
+html[data-season="winter"]:not([data-indoor]) :is(.dot-card:not(.auth-in, .modal-box, .sheet-in, .find-row, .nb)):nth-child(even)::after{transform:scaleX(-1);}   /* 옆 카드와 같은 모양이 나란히 안 서게 */
+/* 바닥글 위에도 */
+html[data-season="winter"]:not([data-indoor]) footer.site::before{
+  content:''; position:absolute; left:0; right:0; top:-12px; height:20px; pointer-events:none;
+  border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='20' viewBox='0 0 72 10' shape-rendering='crispEdges'%3E%3Cpath fill='%232f2a24' d='M14 0h1v1h-1zM30 0h1v1h-1zM10 1h4v1h-4zM15 1h7v1h-7zM23 1h7v1h-7zM31 1h4v1h-4zM4 2h6v1h-6zM22 2h1v1h-1zM35 2h3v1h-3zM50 2h1v1h-1zM63 2h5v1h-5zM2 3h2v1h-2zM38 3h4v1h-4zM43 3h7v1h-7zM51 3h7v1h-7zM59 3h4v1h-4zM68 3h2v1h-2zM1 4h1v1h-1zM42 4h1v1h-1zM58 4h1v1h-1zM70 4h1v1h-1zM1 5h1v1h-1zM70 5h1v1h-1zM0 6h1v1h-1zM71 6h1v1h-1zM0 7h1v1h-1zM71 7h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M14 1h1v1h-1zM30 1h1v1h-1zM10 2h12v1h-12zM23 2h12v1h-12zM4 3h34v1h-34zM50 3h1v1h-1zM63 3h5v1h-5zM2 4h40v1h-40zM43 4h15v1h-15zM59 4h11v1h-11zM2 5h68v1h-68zM1 6h70v1h-70zM3 7h1v1h-1zM9 7h5v1h-5zM32 7h3v1h-3zM38 7h1v1h-1zM40 7h2v1h-2zM45 7h2v1h-2zM66 7h4v1h-4zM10 8h3v1h-3zM67 8h2v1h-2z'/%3E%3Cpath fill='%23e6f1f8' d='M1 7h2v1h-2zM8 7h1v1h-1zM14 7h1v1h-1zM35 7h3v1h-3zM42 7h3v1h-3zM63 7h1v1h-1zM70 7h1v1h-1zM9 8h1v1h-1z'/%3E%3Cpath fill='%23bcd6e6' d='M4 7h4v1h-4zM15 7h17v1h-17zM39 7h1v1h-1zM47 7h16v1h-16zM64 7h2v1h-2zM1 8h3v1h-3zM8 8h1v1h-1zM13 8h2v1h-2zM32 8h7v1h-7zM40 8h7v1h-7zM63 8h1v1h-1zM66 8h1v1h-1zM69 8h2v1h-2zM9 9h4v1h-4zM67 9h2v1h-2z'/%3E%3C/svg%3E") 0 8 fill / 0 0 round;
+}
+/* 다른 철 — 셋에 하나꼴로 카드 귀퉁이에 꽃잎, 네잎클로버와 무당벌레, 단풍잎이 얹힌다 */
+html[data-season="spring"]{--perch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='20' viewBox='0 0 18 10' shape-rendering='crispEdges'%3E%3Cpath fill='%232f2a24' d='M6 0h2v1h-2zM5 1h1v1h-1zM8 1h1v1h-1zM11 1h2v1h-2zM2 2h2v1h-2zM5 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM1 3h1v1h-1zM4 3h2v1h-2zM8 3h2v1h-2zM13 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM15 4h2v1h-2zM2 5h2v1h-2zM10 5h2v1h-2zM14 5h1v1h-1zM17 5h1v1h-1zM3 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM2 7h1v1h-1zM6 7h2v1h-2zM11 7h1v1h-1zM14 7h2v1h-2zM2 8h1v1h-1zM5 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM3 9h2v1h-2zM9 9h2v1h-2z'/%3E%3Cpath fill='%23ffd0dc' d='M6 1h2v1h-2zM6 2h1v1h-1zM11 2h2v1h-2zM2 3h2v1h-2zM10 3h2v1h-2zM2 4h1v1h-1zM11 4h1v1h-1zM15 5h2v1h-2zM4 6h2v1h-2zM8 6h2v1h-2zM14 6h1v1h-1zM3 7h2v1h-2zM9 7h2v1h-2z'/%3E%3Cpath fill='%23f59ab4' d='M7 2h1v1h-1zM6 3h2v1h-2zM12 3h1v1h-1zM3 4h2v1h-2zM9 4h2v1h-2zM4 5h1v1h-1zM9 5h1v1h-1zM15 6h1v1h-1zM5 7h1v1h-1zM8 7h1v1h-1zM3 8h2v1h-2zM9 8h2v1h-2z'/%3E%3Cpath fill='%23ffd979' d='M6 4h2v1h-2zM5 5h4v1h-4zM6 6h2v1h-2z'/%3E%3C/svg%3E"); --perch-w:36px; --perch-h:20px;}
+html[data-season="summer"]{--perch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='16' viewBox='0 0 19 8' shape-rendering='crispEdges'%3E%3Cpath fill='%232f2a24' d='M3 0h2v1h-2zM7 0h2v1h-2zM2 1h1v1h-1zM5 1h1v1h-1zM9 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM13 2h4v1h-4zM3 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM17 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM18 4h1v1h-1zM2 5h1v1h-1zM5 5h2v1h-2zM9 5h1v1h-1zM11 5h1v1h-1zM18 5h1v1h-1zM3 6h2v1h-2zM6 6h2v1h-2zM10 6h2v1h-2zM13 6h2v1h-2zM16 6h2v1h-2z'/%3E%3Cpath fill='%237cc46a' d='M3 1h2v1h-2zM7 1h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM3 4h2v1h-2zM7 4h2v1h-2zM3 5h1v1h-1zM7 5h1v1h-1z'/%3E%3Cpath fill='%234f9a48' d='M6 1h1v1h-1zM5 2h1v1h-1zM6 7h2v1h-2z'/%3E%3Cpath fill='%234f9a48' d='M4 2h1v1h-1zM7 2h1v1h-1zM5 3h2v1h-2zM5 4h2v1h-2zM4 5h1v1h-1zM8 5h1v1h-1z'/%3E%3Cpath fill='%23e2564f' d='M13 3h2v1h-2zM16 3h1v1h-1zM12 4h1v1h-1zM14 4h3v1h-3zM12 5h3v1h-3zM16 5h2v1h-2z'/%3E%3Cpath fill='%232f2a24' d='M15 3h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM15 5h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1z'/%3E%3C/svg%3E"); --perch-w:38px; --perch-h:16px;}
+html[data-season="autumn"]{--perch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 20 10' shape-rendering='crispEdges'%3E%3Cpath fill='%232f2a24' d='M6 0h2v1h-2zM3 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM2 2h1v1h-1zM4 2h2v1h-2zM8 2h2v1h-2zM11 2h1v1h-1zM15 2h4v1h-4zM2 3h1v1h-1zM5 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h2v1h-2zM19 3h1v1h-1zM1 4h2v1h-2zM10 4h3v1h-3zM19 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM18 5h1v1h-1zM1 6h2v1h-2zM10 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM3 7h1v1h-1zM8 7h2v1h-2zM15 7h1v1h-1zM17 7h1v1h-1zM4 8h2v1h-2zM7 8h1v1h-1zM16 8h2v1h-2zM6 9h2v1h-2z'/%3E%3Cpath fill='%23ee8b45' d='M6 1h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM3 3h2v1h-2zM6 3h2v1h-2zM9 3h2v1h-2zM3 4h2v1h-2zM6 4h2v1h-2zM9 4h1v1h-1zM1 5h4v1h-4zM6 5h2v1h-2zM9 5h2v1h-2zM3 6h2v1h-2zM6 6h1v1h-1zM8 6h2v1h-2zM4 7h2v1h-2zM7 7h1v1h-1z'/%3E%3Cpath fill='%23c65a2c' d='M7 2h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM5 5h1v1h-1zM8 5h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM6 7h1v1h-1zM6 8h1v1h-1z'/%3E%3Cpath fill='%23ffd45e' d='M15 3h4v1h-4zM13 4h2v1h-2zM16 4h3v1h-3zM14 5h1v1h-1zM16 5h2v1h-2zM15 6h2v1h-2z'/%3E%3Cpath fill='%23d79c2c' d='M15 4h1v1h-1zM15 5h1v1h-1zM16 7h1v1h-1z'/%3E%3C/svg%3E"); --perch-w:40px; --perch-h:20px;}
+html[data-season]:not([data-season="winter"]):not([data-indoor]) :is(.dot-card:not(.auth-in, .modal-box, .sheet-in, .find-row, .nb)):nth-child(3n+1)::after{
+  content:''; position:absolute; z-index:1; right:18px; top:calc(6px - var(--perch-h)); width:var(--perch-w); height:var(--perch-h);
+  background:var(--perch) no-repeat; pointer-events:none;
+}
+@media print{ .dot-card::after, .section-head h1::after, footer.site::before{display:none !important;} }
+/* ===== 계절과 시간 끝 ===== */

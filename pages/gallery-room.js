@@ -827,7 +827,7 @@
     g.save(); g.globalCompositeOperation = 'source-atop'; g.drawImage(nightCv, 0, 0, RW, RH); g.restore();   // 방 밖(투명)에는 안 칠한다
   }
 
-  // ---------- 한 장 그리기 (④ 연도 바꿈은 옆으로 밀리는 장면 전환) ----------
+  // ---------- 한 장 그리기 (④ 연도 바꿈은 새 벽지로 스며드는 장면 전환) ----------
   const sceneCv = document.createElement('canvas'); sceneCv.width = RW * 2; sceneCv.height = RH * 2;
   let slide = null;                                                      // { from: 캔버스, dir, t0 }
   // 🔍 액자 다가가 보기 — 누르면 방 안에서 그 액자 쪽으로 부드럽게 다가간 뒤 크게 연다. 창을 닫고 돌아오면 다시 물러난다.
@@ -878,16 +878,18 @@
     drawScene(sceneCv.getContext('2d'));
     const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     if (slide){
-      const p = Math.min(1, (performance.now() - slide.t0) / 450), e = 1 - Math.pow(1 - p, 3), off = Math.round(cv.width * e);
-      g.drawImage(slide.from, -slide.dir * off, 0); g.drawImage(sceneCv, slide.dir * (cv.width - off), 0);
+      // 벽과 바닥이 화면 끝까지 이어져 있어 방만 옆으로 밀면 어긋난다 — 그 자리에서 새 벽지로 스며들게 한다(2026-12-26)
+      const p = Math.min(1, (performance.now() - slide.t0) / 450);
+      g.drawImage(sceneCv, 0, 0); g.globalAlpha = 1 - p; g.drawImage(slide.from, 0, 0); g.globalAlpha = 1;
       if (p >= 1) slide = null; else requestAnimationFrame(draw);
     } else if (cam){
       const p = cam.held ? 1 : Math.min(1, (performance.now() - cam.t0) / cam.ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const k = cam.dir > 0 ? e : 1 - e, z = 1 + (cam.z - 1) * k, W = sceneCv.width, H = sceneCv.height, sw = W / z, sh = H / z;
       const sx = Math.max(0, Math.min(W - sw, cam.cx / RW * W - sw / 2)), sy = Math.max(0, Math.min(H - sh, cam.cy / RH * H - sh / 2));
       g.imageSmoothingEnabled = false; g.drawImage(sceneCv, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      if (window.MUSEUM_HALL) MUSEUM_HALL.view(z, sx / W * RW, sy / H * RH);                // 둘레 벽도 같이 다가간다
       if (p < 1 && !camRaf) camRaf = requestAnimationFrame(() => { camRaf = 0; draw(); });
-    } else g.drawImage(sceneCv, 0, 0);
+    } else { g.drawImage(sceneCv, 0, 0); if (window.MUSEUM_HALL) MUSEUM_HALL.view(1); }
   }
   const hitKey = h => h.kid ? 'kid:' + h.kid : h.who ? 'who:' + (h.who.id || 'guard') : h.w ? 'w' + h.w.id : h.tv ? 'tv' : 'x';
   function hitAt(e){
@@ -1087,7 +1089,7 @@
     wire(); renderTools(); say(''); draw(); loadClaps();
     if (!STILL && !looping){ looping = true; requestAnimationFrame(loop); }
   }
-  window.GALLERY = { render, draw, clapped, claps: () => claps, clapsOn: () => clapsState === 'on', _hits: () => hits, _walkers: walkers, _visitors: visitors, _hung: () => hung, _aspect: aspectOf,
+  window.GALLERY = { render, draw, clapped, look: () => ({ phase: dayPhase(), wall: THEMES[themeIdx(year)].wall }), claps: () => claps, clapsOn: () => clapsState === 'on', _hits: () => hits, _walkers: walkers, _visitors: visitors, _hung: () => hung, _aspect: aspectOf,
     _tick: tick, _focus: k => { focusKey = k; draw(); }, _slide: () => slide, _bubbles: bubbleOf, _setClaps: m => { claps = m; clapsTotal = Object.values(m).reduce((a, b) => a + b, 0); wallKey = ''; draw(); },
     _guard: () => guard, _edit: setEdit, _move: moveSlot, _tvNow: tvNow, _talk: charTalk, _path: pathTo, _blocked: walkBlocked, _snap: snapshot, _top: topWork, _sprite: charSprite, _spots: () => [...spots], _spotMode: v => { spotMode = !!v; renderTools(); draw(); }, _slotUnder: slotUnder, _cam: () => cam, _approach: approach };
 })();

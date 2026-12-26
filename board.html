@@ -18,7 +18,7 @@
      그래서 들어와서 읽게 두되, 읽고 나서 빼 가라고 여기서 말한다. -->
 <meta name="robots" content="noindex, nofollow">
 <title>일기장 · 수아랑 연아랑</title>
-<meta name="description" content="오늘 있었던 일과 하고 싶은 말을 적어두는 수아와 연아의 일기장.">
+<meta name="description" content="오늘 있었던 일과 하고&nbsp;싶은&nbsp;말을 적어두는 수아와 연아의 일기장.">
 <meta property="og:title" content="일기장 · 수아랑 연아랑">
 <meta property="og:description" content="수아와 연아가 쓰는 일기">
 <meta property="og:type" content="website">
@@ -46,30 +46,30 @@
     margin-bottom:14px; box-shadow:var(--px) var(--px) 0 rgba(47,42,36,.35);
   }
   .back-photo img{width:100%; height:auto; display:block; border:2px solid var(--ink);}
-  .back-photo p{margin:8px 0 0; font-size:12.5px; color:var(--ink-soft); text-align:center;}
+  .back-photo p{margin:8px 0 0; font-size:var(--t2); color:var(--ink-soft); text-align:center;}
   .back-photo .ask{font-weight:800; color:var(--ink); margin-top:4px;}
   .tag.pending{background:var(--lemon); color:var(--ink);}
   /* 전체 / 내 일기 */
   .post-filter{display:flex; gap:8px; justify-content:center; margin:0 0 20px;}
   .post-filter .dot-btn.on{background:var(--ink); color:var(--cream);}
   .child-note{border:var(--px) solid var(--ink); background:var(--sky-soft); color:var(--ink);
-    padding:11px 13px; font-size:13px; line-height:1.7; margin-bottom:6px;}
+    padding:11px 13px; font-size:var(--t2); line-height:1.7; margin-bottom:6px;}
   .pending-box{max-width:520px; margin:0 auto 26px;}
   .pending-box .inner{padding:20px 22px;}
-  .pending-box h3{margin:0 0 4px; font-size:15px; font-weight:900;}
-  .pending-hint{margin:0 0 12px; font-size:12.5px; color:var(--ink-soft);}
+  .pending-box h3{margin:0 0 4px; font-size:var(--t3); font-weight:900;}
+  .pending-hint{margin:0 0 12px; font-size:var(--t2); color:var(--ink-soft);}
   .pending-row{display:flex; gap:12px; align-items:flex-start; padding:12px 0;
     border-top:2px dashed rgba(47,42,36,.16);}
   .pr-main{flex:1; display:flex; flex-direction:column; gap:2px; min-width:0;}
-  .pr-main b{font-size:14px;}
-  .pr-meta{font-size:11.5px; color:var(--ink-soft);}
-  .pr-body{font-size:12.5px; color:var(--ink-soft); line-height:1.6;}
+  .pr-main b{font-size:var(--t3);}
+  .pr-meta{font-size:var(--t1); color:var(--ink-soft);}
+  .pr-body{font-size:var(--t2); color:var(--ink-soft); line-height:1.6;}
   .pr-acts{display:flex; flex-direction:column; gap:6px; flex:0 0 auto;}
 </style>
 <style>
   .write-box{max-width:600px; margin:0 auto 30px;}
   .write-box .inner{padding:22px;}
-  .write-box h3{margin:0 0 14px; font-size:15px; font-weight:800;}
+  .write-box h3{margin:0 0 14px; font-size:var(--t3); font-weight:800;}
 
   /* ===== 그림일기 공책 (2026-12-26) =====
      글 하나가 스프링 공책 한 장이다. 위에 날짜·날씨·이름·제목 칸, 가운데 그림 칸, 아래 원고지.
@@ -83,21 +83,21 @@
   .nb-top > div{display:flex; align-items:center; gap:10px; min-height:46px; padding:6px 14px; min-width:0;}
   .nb-top > div:nth-child(even){border-left:2px solid var(--ink);}
   .nb-top > div:nth-child(n+3){border-top:2px solid var(--ink);}
-  .nb-lab{flex:none; font-size:12px; font-weight:800; color:var(--mint-ink);}
+  .nb-lab{flex:none; font-size:var(--t1); font-weight:800; color:var(--mint-ink);}
   .nb-date, .nb-who, .post.nb h2{font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif;}
   .nb-date{font-size:18px; white-space:nowrap;}
   .nb-date b{font-size:24px; font-weight:700;}
-  .nb-who{font-size:24px; font-weight:700; white-space:nowrap;}
+  .nb-who{font-size:var(--t5); font-weight:700; white-space:nowrap;}
   .nb-who.sua{color:var(--coral-ink);} .nb-who.yona{color:var(--mint-ink);}
-  .post.nb h2{margin:0; font-size:24px; font-weight:700; line-height:1.25; min-width:0;}
+  .post.nb h2{margin:0; font-size:var(--t5); font-weight:700; line-height:1.25; min-width:0;}
   .nb-tags{margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px;}
   .nb-tags .tag{margin:0; white-space:nowrap;}
   /* 날씨 — 다섯 가운데 그날 것에 빨간 크레용으로 동그라미 */
   .nb-sky{display:flex; align-items:center; justify-content:flex-end; gap:4px; flex:1; min-width:0;}
-  .nb-sky i{flex:none; font-style:normal; position:relative; width:32px; height:32px; display:grid; place-items:center; font-size:19.5px; line-height:1; opacity:.38;}
+  .nb-sky i{flex:none; font-style:normal; position:relative; width:32px; height:32px; display:grid; place-items:center; font-size:var(--t4); line-height:1; opacity:.38;}
   .nb-sky i.on{opacity:1;}
   .nb-sky i.on::after{content:''; position:absolute; inset:-5px -7px; image-rendering:pixelated; background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2023%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23e5484d%27%20d%3D%27M21%2016h1v1h-1zM17%203h1v1h-1zM5%2019h1v1h-1zM19%2018h1v1h-1zM21%209h1v1h-1zM7%2019h1v1h-1zM22%2010h1v1h-1zM3%206h1v1h-1zM5%203h1v1h-1zM8%202h1v1h-1zM1%208h1v1h-1zM10%2020h1v1h-1zM7%203h1v1h-1zM18%203h1v1h-1zM22%2012h1v1h-1zM19%204h1v1h-1zM12%2020h1v1h-1zM3%2017h1v1h-1zM1%2010h1v1h-1zM18%205h1v1h-1zM20%2017h1v1h-1zM22%2014h1v1h-1zM11%202h1v1h-1zM4%2018h1v1h-1zM15%202h1v1h-1zM1%2012h1v1h-1zM16%2019h1v1h-1zM22%207h1v1h-1zM5%2018h1v1h-1zM16%203h1v1h-1zM8%2020h1v1h-1zM1%2014h1v1h-1zM18%2018h1v1h-1zM22%209h1v1h-1zM3%205h1v1h-1zM17%204h1v1h-1zM4%204h1v1h-1zM2%206h1v1h-1zM7%202h1v1h-1zM2%2015h1v1h-1zM20%205h1v1h-1zM12%201h1v1h-1zM22%2011h1v1h-1zM21%2013h1v1h-1zM23%2010h1v1h-1zM5%204h1v1h-1zM9%202h1v1h-1zM3%2016h1v1h-1zM13%202h1v1h-1zM17%2018h1v1h-1zM1%209h1v1h-1zM2%208h1v1h-1zM18%204h1v1h-1zM11%2020h1v1h-1zM20%207h1v1h-1zM21%206h1v1h-1zM15%2020h1v1h-1zM20%2016h1v1h-1zM22%2013h1v1h-1zM21%2015h1v1h-1zM23%2012h1v1h-1zM4%2017h1v1h-1zM19%2017h1v1h-1zM1%2011h1v1h-1zM21%208h1v1h-1zM6%2019h1v1h-1zM14%202h1v1h-1zM16%202h1v1h-1zM1%2013h1v1h-1zM6%203h1v1h-1zM22%208h1v1h-1zM9%2020h1v1h-1zM2%2014h1v1h-1zM20%204h1v1h-1zM13%2020h1v1h-1zM4%205h1v1h-1zM19%205h1v1h-1zM10%202h1v1h-1zM11%201h1v1h-1zM2%207h1v1h-1zM2%2016h1v1h-1zM20%206h1v1h-1zM15%2019h1v1h-1zM12%202h1v1h-1zM21%2014h1v1h-1zM23%2011h1v1h-1zM22%2015h1v1h-1zM14%2020h1v1h-1zM17%2019h1v1h-1zM15%203h1v1h-1zM21%207h1v1h-1z%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;}
-  .nb-temp{font-size:12px; color:var(--ink-soft); white-space:nowrap; margin-left:10px;}
+  .nb-temp{font-size:var(--t1); color:var(--ink-soft); white-space:nowrap; margin-left:10px;}
   .post.nb .post-img{max-height:560px; object-fit:contain; margin:0 0 14px; background:#fff;}
   .post.nb .post-img:hover{transform:none;}
   /* 원고지 — 짧은 글은 한 칸에 한 자 */
@@ -109,9 +109,9 @@
   /* 줄 공책 — 긴 글이나 표·목록·사진이 든 글 */
   .post.nb .body{margin:0 0 14px; padding:0 6px; line-height:36px; background:repeating-linear-gradient(180deg, transparent 0 34px, var(--line) 34px 36px);}
   .post.nb .body :is(.note-para, .note-list, .note-quote, .note-heading, .note-subheading, .note-minorheading){margin-top:0; margin-bottom:0; padding-top:0; padding-bottom:0; line-height:36px;}
-  .post.nb .body :is(.note-para, .note-list, .note-quote){font-size:17px;}
+  .post.nb .body :is(.note-para, .note-list, .note-quote){font-size:var(--t4);}
   .post.nb .body :is(.note-img-wrap, .note-table-wrap, .note-video){margin:0 0 14px; background:#fffdf7;}
-  .nb-foot{display:flex; justify-content:flex-end; gap:12px; font-size:12.5px; color:var(--ink-soft);}
+  .nb-foot{display:flex; justify-content:flex-end; gap:12px; font-size:var(--t2); color:var(--ink-soft);}
   @media (max-width:640px){
     .post.nb{padding:30px 14px 18px;}
     .nb-top{grid-template-columns:minmax(0, 1fr);}
@@ -121,17 +121,17 @@
     .nb-sky{justify-content:flex-start; gap:2px;}
     .nb-sky i{width:30px;}
     .nb-sky .nb-wname{display:none;}      /* 날씨 이름은 좁아서 뺀다 — 동그라미가 말해 준다 */
-    .nb-cells span{font-size:18px;}
+    .nb-cells span{font-size:var(--t4);}
   }
 
   /* 목소리 일기 */
   .voice-box, .pad-box{border:var(--px) solid var(--ink); background:var(--cream);
     padding:12px 14px; display:flex; flex-direction:column; gap:8px;}
   .voice-box .row, .pad-box .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
-  .pad-box .hintline{margin:0; font-size:12px; color:var(--ink-soft); line-height:1.6;}
+  .pad-box .hintline{margin:0; font-size:var(--t1); color:var(--ink-soft); line-height:1.6;}
   .voice-box audio{width:100%; height:34px;}
-  .voice-box .hintline{margin:0; font-size:12px; color:var(--ink-soft); line-height:1.6;}
-  .voice-box .timer{font-size:13px; font-weight:900; display:inline-flex;
+  .voice-box .hintline{margin:0; font-size:var(--t1); color:var(--ink-soft); line-height:1.6;}
+  .voice-box .timer{font-size:var(--t2); font-weight:900; display:inline-flex;
     align-items:center; gap:6px;}
   .voice-box .rec-dot{width:9px; height:9px; background:var(--coral);
     border:2px solid var(--ink); display:inline-block;}
@@ -150,9 +150,9 @@
   .post audio{width:100%; height:36px; margin-top:10px;}
   /* 목소리 재생기와, 길이가 잘못 적힌 녹음을 고쳤다는 안내 */
   .post .post-voice audio{width:100%; margin-top:6px;}
-  .voice-note{font-size:11.5px; color:var(--ink-soft); line-height:1.6; margin-top:4px;}
+  .voice-note{font-size:var(--t1); color:var(--ink-soft); line-height:1.6; margin-top:4px;}
   .voice-note button{margin-top:4px;}
-  .post .voice-lab{display:block; margin-top:10px; font-size:12px; font-weight:800;
+  .post .voice-lab{display:block; margin-top:10px; font-size:var(--t1); font-weight:800;
     color:var(--ink-soft);}
 </style>
 </head>
@@ -162,7 +162,7 @@
   <div class="wrap">
     <div class="section-head reveal">
       <h1>일기장</h1>
-      <p>오늘 있었던 일, 하고 싶은 말을 적어두는 공간이에요.</p>
+      <p>오늘 있었던 일, 하고&nbsp;싶은&nbsp;말을 적어두는 공간이에요.</p>
     </div>
 
     <div id="adminArea"></div>

@@ -41,7 +41,7 @@ function flash(html, bad){
   if (!t){
     t = document.createElement('div'); t.id = 'fmsgFloat'; t.setAttribute('aria-hidden', 'true');
     t.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);'
-      + 'padding:9px 16px;border-radius:12px;font-size:14px;font-weight:800;line-height:1.5;text-align:center;'
+      + 'padding:9px 16px;border-radius:12px;font-size:var(--t3);font-weight:800;line-height:1.5;text-align:center;'
       + 'box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;transition:opacity .2s;';
     document.body.appendChild(t);
   }
@@ -61,7 +61,7 @@ function stickMsg(html){
     if (!html) return;
     t = document.createElement('div'); t.id = 'fstick'; t.setAttribute('role', 'alert');
     t.style.cssText = 'position:fixed;left:50%;top:calc(var(--header-h, 56px) + 8px);transform:translateX(-50%);z-index:95;max-width:calc(100vw - 32px);'
-      + 'padding:9px 16px;border-radius:12px;font-size:14px;font-weight:800;line-height:1.5;text-align:center;'
+      + 'padding:9px 16px;border-radius:12px;font-size:var(--t3);font-weight:800;line-height:1.5;text-align:center;'
       + 'box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;background:#fff0ee;color:#b23a3a;border:2px solid #e8a39b;';
     document.body.appendChild(t);
   }
