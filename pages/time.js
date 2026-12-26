@@ -1,6 +1,6 @@
 // time.html 의 페이지 스크립트. 전에는 HTML 안에 인라인으로 있었다.
 // 파일로 빼 둔 이유: 문법 검사(node --check / eslint)가 되고, 에디터가 참조를 따라갈 수 있다.
-// 싣는 순서는 그대로다 — supabase → (compress) → pixel → common → 이 파일.
+// 싣는 순서: supabase → common → time-art(도트 그림·벽시계) → 이 파일.
 
 buildChrome('time');
 buildBackdrop('time');
@@ -11,6 +11,7 @@ const KINDNAME = { school:'학교', academy:'학원', other:'그 밖' };
 const DEFAULT_LEN = 40;              // 끝 시각을 안 적었을 때 (초등 한 교시)
 
 let all = [];                        // 시간표 전부
+let loadFailed = false;              // 못 읽어 왔다 — '비어 있어요'와 구별한다
 let who = 'sua';                     // 격자에 띄울 아이
 let anchor = new Date();             // 보고 있는 주 안의 아무 날
 let editing = null;                  // 고치는 중인 행 (없으면 새로 넣는 중)
@@ -66,40 +67,46 @@ function spread(items){
 }
 
 // ---------- 오늘 ----------
+const minutesOf = d => d.getHours() * 60 + d.getMinutes();
+const monthDay  = d => (d.getMonth() + 1) + '월\u00a0' + d.getDate() + '일';   // 월과 일이 두 줄로 안 갈라지게
+// 130분 → '2시간 10분'. 안 끊기는 빈칸으로 묶어 줄이 바뀌어도 시간과 분이 안 갈라진다.
+function lengthText(min){
+  const h = Math.floor(min / 60), m = min % 60;
+  return [h && h + '시간', (m || !h) && m + '분'].filter(Boolean).join('\u00a0');
+}
+
 function renderToday(){
-  const now = new Date();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  $('#todayHead').textContent =
-    '오늘 · ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAYNAME[now.getDay()] + '요일';
+  const now = new Date(), nowMin = minutesOf(now), hour = now.getHours();
+  drawClock($('#clock'), now);
+  $('#nowTime').textContent = (hour < 12 ? '오전 ' : '오후 ') + (hour % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0');
+  $('#nowDate').textContent = monthDay(now) + ' ' + DAYNAME[now.getDay()] + '요일';
 
   $('#today').innerHTML = ['sua', 'yona'].map(k => {
     const list = itemsOn(now, k);
-    let inner;
+    const card = (count, inner) => '<div class="tcard" data-k="' + k + '"><h3>' + WHONAME[k] + count + '</h3>' + inner + '</div>';
     if (!list.length) {
-      inner = '<div class="none">오늘은 잡힌 일정이 없어요.</div>';
-    } else {
-      inner = '<ul>' + list.map(s => {
-        const st = toMin(s.start_at), en = endOf(s);
-        const cls = nowMin >= st && nowMin < en ? 'now' : (nowMin >= en ? 'past' : '');
-        return '<li class="' + cls + '">' +
-          '<b>' + spanLabel(s) + '</b>' +
-          '<span><span class="nm">' + escapeHTML(s.title) + '</span>' +
-          (s.place ? ' <span class="pl">' + escapeHTML(s.place) + '</span>' : '') + '</span>' +
-          (cls === 'now' ? '<span class="tag">지금</span>' : '') +
-        '</li>';
-      }).join('') + '</ul>';
-
-      const next = list.find(s => toMin(s.start_at) > nowMin);
-      if (next) {
-        const left = toMin(next.start_at) - nowMin;
-        const h = Math.floor(left / 60), m = left % 60;
-        inner += '<div class="next">다음 · ' + escapeHTML(next.title) + '까지 ' +
-          (h ? h + '시간 ' : '') + m + '분</div>';
-      } else if (list.some(s => endOf(s) <= nowMin)) {
-        inner += '<div class="next">오늘 일정은 다 끝났어요.</div>';
-      }
+      return card('', '<div class="none">' + (loadFailed ? '일정을 불러오지 못했어요.' : '오늘은 잡힌 일정이 없어요.') + '</div>');
     }
-    return '<div class="tcard"><h4>' + WHONAME[k] + '</h4>' + inner + '</div>';
+
+    const rows = list.map(s => {
+      const st = toMin(s.start_at), en = endOf(s);
+      const cls = nowMin >= st && nowMin < en ? 'now' : (nowMin >= en ? 'past' : '');
+      return '<li class="' + cls + '">' +
+        '<b><i>' + s.start_at.slice(0, 5) + (s.end_at ? '부터' : '') + '</i>' +
+          (s.end_at ? '<i>' + s.end_at.slice(0, 5) + '까지</i>' : '') + '</b>' +
+        '<span><span class="nm">' + escapeHTML(s.title) + '</span>' +
+          (s.place ? '<span class="pl">' + escapeHTML(s.place) + '</span>' : '') + '</span>' +
+        (cls === 'now' ? '<span class="tag">지금</span>' : '') +
+      '</li>';
+    }).join('');
+
+    // 쪽지 — 다음 일정이 있으면 그것, 없는데 아직 하는 중이면 언제 끝나는지, 둘 다 아니면 끝
+    const next = list.find(s => toMin(s.start_at) > nowMin);
+    const doing = list.filter(s => toMin(s.start_at) <= nowMin && endOf(s) > nowMin).sort((a, b) => endOf(a) - endOf(b)).pop();
+    const memo = next ? '다음은 ' + escapeHTML(next.title) + ', ' + lengthText(toMin(next.start_at) - nowMin) + '\u00a0뒤'
+      : doing ? escapeHTML(doing.title) + ' 끝나기까지 ' + lengthText(endOf(doing) - nowMin)
+      : '오늘 일정은 다 끝났어요';
+    return card('<small>오늘 ' + list.length + '개</small>', '<ul>' + rows + '</ul><div class="memo">' + memo + '</div>');
   }).join('');
 }
 
@@ -116,11 +123,14 @@ function renderWeek(){
     days.push({ d, list: itemsOn(d, who) });
   }
 
-  $('#printTitle').innerHTML = '<h1>' + escapeHTML(WHONAME[who]) + ' 시간표 · ' +
-    (mon.getMonth() + 1) + '월 ' + mon.getDate() + '일 주</h1>';
-  $('#wkLabel').textContent =
-    (mon.getMonth() + 1) + '월 ' + mon.getDate() + '일 ~ ' +
-    (() => { const e = addDays(mon, 6); return (e.getMonth() + 1) + '월 ' + e.getDate() + '일'; })();
+  $('#printTitle').innerHTML = '<h1>' + escapeHTML(WHONAME[who]) + ' 시간표, ' + monthDay(mon) + ' 주</h1>';
+  $('#chartT').textContent = WHONAME[who] + ' 시간표';
+  $('#chart').dataset.k = who;
+  $('#wkLabel').textContent = monthDay(mon) + ' ~ ' + monthDay(addDays(mon, 6));
+  $$('#whoPick [data-who]').forEach(b => {
+    b.classList.toggle('on', b.dataset.who === who);
+    b.setAttribute('aria-pressed', b.dataset.who === who);
+  });
 
   // 시간축 범위 — 기본 08~17시에서 일정이 삐져나온 만큼만 넓힌다
   let lo = 8 * 60, hi = 17 * 60;
@@ -131,16 +141,20 @@ function renderWeek(){
   lo = Math.floor(lo / 60) * 60;
   hi = Math.ceil(hi / 60) * 60;
 
-  // 좁은 화면에서는 칸의 최소 너비를 풀어 이레가 가로로 다 들어오게 한다.
+  // 칸에 최소 너비를 두지 않아 어느 화면에서나 이레가 가로로 다 들어온다.
   // 옆으로 밀어야 토요일이 보이면 "한 주 보기"가 아니게 된다.
-  const narrow = window.innerWidth < 640;
-  const HOUR = narrow ? 42 : 58;
-  const GUT  = narrow ? 28 : 48;
+  const narrow = window.innerWidth <= 640;          // time.html 의 좁은 화면 규칙과 같은 경계
+  const HOUR = narrow ? 46 : 58;
+  const GUT  = narrow ? 20 : 56;
   const H = (hi - lo) / 60 * HOUR;
   const grid = $('#grid');
-  grid.style.gridTemplateColumns =
-    GUT + 'px repeat(' + days.length + ', minmax(' + (narrow ? 0 : 76) + 'px, 1fr))';
-  grid.dataset.lo = lo;          // 빈 칸을 눌렀을 때 시각을 되계산하려면 필요하다
+  const colW = (grid.parentElement.clientWidth - GUT) / 7;
+  grid.style.gridTemplateColumns = GUT + 'px repeat(7, minmax(0, 1fr))';
+  // 빈 칸을 눌렀을 때 시각을 되계산하고, 1분마다 실을 옮길 때 쓴다
+  grid.dataset.lo = lo;
+  grid.dataset.hi = hi;
+  grid.dataset.hour = HOUR;
+  grid.dataset.today = todayStr;
 
   let html = '<div class="hcell"></div>';
   days.forEach(({ d }) => {
@@ -152,50 +166,123 @@ function renderWeek(){
       '<small>' + (d.getMonth() + 1) + '/' + d.getDate() + '</small></div>';
   });
 
-  // 시간 눈금
-  let gut = '<div class="gut" style="height:' + H + 'px">';
+  // 시간 눈금. 빨간 실이 같은 줄에 끼어드니 둘째 줄은 자리를 못 박아 둔다(grid-area).
+  html += '<div class="gut" style="grid-area:2 / 1; height:' + H + 'px">';
   for (let m = lo; m < hi; m += 60) {          // 마지막 줄은 칸 밖으로 삐져나가서 뺀다
     const label = narrow ? String(m / 60) : hhmm(m);   // 좁으면 시(時)만
-    gut += '<span style="top:' + ((m - lo) / 60 * HOUR + 3) + 'px">' + label + '</span>';
+    html += '<span style="top:' + ((m - lo) / 60 * HOUR + 3) + 'px">' + label + '</span>';
   }
-  html += gut + '</div>';
+  html += '</div>';
 
-  const lines = 'repeating-linear-gradient(to bottom,' +
-    'transparent 0,transparent ' + (HOUR - 1) + 'px,' +
-    'rgba(47,42,36,.16) ' + (HOUR - 1) + 'px,rgba(47,42,36,.16) ' + HOUR + 'px)';
+  // 한 시간마다 줄, 30분마다 옅은 줄
+  const lines = 'linear-gradient(to bottom,transparent ' + (HOUR - 1) + 'px,rgba(47,42,36,.2) ' + (HOUR - 1) + 'px),' +
+    'linear-gradient(to bottom,transparent ' + (HOUR / 2 - 1) + 'px,rgba(47,42,36,.08) ' + (HOUR / 2 - 1) + 'px ' + (HOUR / 2) + 'px,transparent ' + (HOUR / 2) + 'px)';
 
-  days.forEach(({ d, list }) => {
+  days.forEach(({ d, list }, i) => {
     const cls = ['col'];
     if (iso(d) === todayStr) cls.push('today');
     if (isAdmin) cls.push('hot');
+    const placed = spread(list);
     html += '<div class="' + cls.join(' ') + '" data-date="' + iso(d) + '" data-wd="' + d.getDay() + '"' +
-      ' style="height:' + H + 'px; background-image:' + lines + '">';
-
-    spread(list).forEach(({ it, slot, of }) => {
-      const st = toMin(it.start_at), en = endOf(it);
-      const top = (st - lo) / 60 * HOUR;
-      const h = Math.max(20, (en - st) / 60 * HOUR - 2);
-      const w = 100 / of;
-      const long = h >= (narrow ? 36 : 40);
-      const when = spanLabel(it, narrow ? ' ~' : '-');
-      html += '<button type="button" class="it k-' + escapeHTML(it.kind) + (it.on_date ? ' once' : '') +
-        (isAdmin ? ' editable' : '') + '" data-id="' + it.id + '"' +
-        (isAdmin ? '' : ' tabindex="-1"') +
-        ' title="' + escapeHTML(spanLabel(it) + ' ' + it.title + (it.place ? ' · ' + it.place : '')) + '"' +
-        ' style="top:' + top + 'px; height:' + h + 'px; left:' + (slot * w) +
-        '%; width:calc(' + w + '% - 2px)">' +
-        '<b>' + escapeHTML(it.title) + '</b>' +
-        (long ? '<span>' + escapeHTML(when) +
-          (it.place && !narrow ? ' ' + escapeHTML(it.place) : '') + '</span>' : '') +
-      '</button>';
-    });
-    html += '</div>';
+      ' style="grid-area:2 / ' + (i + 2) + '; height:' + H + 'px; background-image:' + lines + '; background-size:100% ' + HOUR + 'px">' +
+      placed.map((p, n) => paperHTML(p, placed.slice(n - p.slot, n - p.slot + p.of), { lo, HOUR, narrow, colW })).join('') +
+      '</div>';
   });
 
+  const at = days.findIndex(({ d }) => iso(d) === todayStr);
+  if (at >= 0) html += '<div class="thread" style="grid-area:2 / 2 / 3 / ' + (at + 3) + '" hidden></div>';
+  if (!days.some(x => x.list.length)) {
+    html += '<div class="memo empty">' + (loadFailed ? '시간표를 불러오지 못했어요.'
+      : all.length ? '이번 주는 비어 있어요.'
+      : isAdmin ? '아직 시간표가 비어 있어요.<br>빈 칸을 눌러 첫 수업부터 채워&nbsp;보세요.'
+      : '아직 시간표가 없어요.') + '</div>';
+  }
   grid.innerHTML = html;
+  // 밤늦은 일정이 있으면 세로로 길어져 인쇄할 때 두 장이 된다. 가로로 놓은 A4 한 장에 맞게 줄일 비율.
+  $('#chart').style.setProperty('--print-zoom', Math.min(1, 690 / (H + 150)).toFixed(3));
+  fitPapers();
+  markNow();
+}
+
+// 일정 하나 = 색종이 한 장. group 은 같은 시간에 겹친 것들(자기 포함)이다.
+function paperHTML({ it, slot, of }, group, { lo, HOUR, narrow, colW }){
+  const st = toMin(it.start_at), en = endOf(it);
+  const h = Math.max(20, (en - st) / 60 * HOUR - 3);
+
+  // 폭을 나누면 한 글자도 안 들어갈 만큼 좁을 때는 비스듬히 포갠다.
+  // 시작이 25분 넘게 벌어져 있어야 뒤 종이의 이름이 앞 종이 위로 나온다.
+  const lap = of > 1 && colW / of < 44 &&
+    group.every((g, i) => !i || toMin(g.it.start_at) - toMin(group[i - 1].it.start_at) >= 25);
+  const w = lap ? 100 : 100 / of, shift = lap ? slot * 7 : 0;
+
+  // 높이를 보고 적을 만큼만 적는다. 이름이 길어 넘치는 것은 fitPapers 가 마저 덜어 낸다.
+  const showTime = h >= (narrow ? 40 : 44);
+  const showEnd  = it.end_at && !lap && h >= (narrow ? 52 : of > 1 ? 80 : 54);
+  const roomy = of === 1 && colW >= 96;      // 시작과 끝을 한 줄에 쓸 만큼 넓다
+  let when = '';
+  if (showTime) {
+    when = roomy ? '<span>' + spanLabel(it) + '</span>'
+      : '<span class="t">' + it.start_at.slice(0, 5) + '</span>' + (showEnd ? '<span class="t e">~' + it.end_at.slice(0, 5) + '</span>' : '');
+  }
+  const place = it.place && roomy && h >= 76 ? '<span>' + escapeHTML(it.place) + '</span>' : '';
+
+  const cls = ['it', 'k-' + escapeHTML(it.kind)];
+  if (it.on_date) cls.push('once');
+  else if (h >= (narrow ? 60 : of > 1 ? 72 : 54)) cls.push('tape');
+  if (of > 1) cls.push('half');
+  if (lap) cls.push('lap');
+  if (isAdmin) cls.push('editable');
+
+  return '<button type="button" class="' + cls.join(' ') + '" data-id="' + it.id + '"' + (isAdmin ? '' : ' tabindex="-1"') +
+    ' title="' + escapeHTML(spanLabel(it) + ' ' + it.title + (it.place ? ', ' + it.place : '')) + '"' +
+    ' style="top:' + ((st - lo) / 60 * HOUR + 1) + 'px; height:' + h + 'px;' +
+    ' left:calc(' + (lap ? 0 : slot * w) + '% + ' + ((narrow ? 1 : 3) + shift) + 'px);' +
+    ' width:calc(' + w + '% - ' + ((narrow ? 2 : 7) + shift) + 'px)">' +
+    '<b>' + escapeHTML(it.title) + '</b>' + when + place + '</button>';
+}
+
+// 색종이보다 글이 클 때 — 여백과 테이프를 걷고(snug), 장소·시각을 덜어 내고(시각은 왼쪽 눈금으로도 읽힌다),
+// 그래도 넘치면 이름을 줄인다(tiny). 끝내 안 들어가는 이름은 글자 가운데가 아니라 줄 사이에서 자른다.
+function fitPapers(){
+  $$('#grid .it').forEach(el => {
+    const over = () => el.scrollHeight > el.clientHeight + 1;
+    const name = el.firstElementChild;
+    const times = [...el.querySelectorAll('.t')];
+    if (times.some(t => t.scrollWidth > el.clientWidth)) times.forEach(t => t.remove());
+    if (!over()) return;
+    el.classList.add('snug');
+    el.classList.remove('tape');
+    while (over() && el.lastElementChild !== name) el.lastElementChild.remove();
+    if (!over()) return;
+    el.classList.add('tiny');
+    if (!over()) return;
+    const line = parseFloat(getComputedStyle(name).lineHeight);
+    name.style.maxHeight = Math.max(1, Math.floor(el.clientHeight / line)) * line + 'px';
+  });
+}
+
+// 지금 — 빨간 실을 지금 시각에 걸고, 하고 있는 일정에 테두리를 두른다.
+function markNow(){
+  const grid = $('#grid'), nowMin = minutesOf(new Date());
+  const thread = $('#grid .thread');
+  if (!thread) return;                       // 다른 주를 보고 있다
+  const lo = +grid.dataset.lo;
+  thread.hidden = nowMin < lo || nowMin > +grid.dataset.hi;
+  thread.style.setProperty('--y', (nowMin - lo) / 60 * grid.dataset.hour + 'px');
+  $$('#grid .col.today .it').forEach(b => {
+    const s = all.find(x => String(x.id) === b.dataset.id);
+    b.classList.toggle('on', nowMin >= toMin(s.start_at) && nowMin < endOf(s));
+  });
 }
 
 function render(){ renderToday(); renderWeek(); }
+
+// 벽시계와 '지금' 표시는 시간이 지나면 틀려진다. 자정을 넘기면 오늘 칸도 옮긴다.
+function tick(){
+  if ($('#app').hidden) return;
+  renderToday();
+  if ($('#grid').dataset.today === iso(new Date())) markNow(); else renderWeek();
+}
 
 // ---------- 창을 연 동안 뒤로가기 막기 ----------
 // 휴대폰에서 창을 열어 둔 채 뒤로가기를 누르면 쓰던 내용째로 페이지를 벗어난다.
@@ -466,7 +553,8 @@ $('#grid').addEventListener('click', e => {
 
   const col = e.target.closest('.col');
   if (!col) return;
-  const HOUR = window.innerWidth < 640 ? 46 : 58;
+  // 한 시간의 높이는 그릴 때 적어 둔 것을 쓴다. 따로 적었더니 폰에서 42 로 그리고 46 으로 재서 시각이 어긋났다.
+  const HOUR = +$('#grid').dataset.hour;
   const lo = +$('#grid').dataset.lo;
   const y = e.clientY - col.getBoundingClientRect().top;
   const raw = lo + (y / HOUR) * 60;
@@ -539,7 +627,6 @@ $('#whoPick').addEventListener('click', e => {
   const b = e.target.closest('[data-who]');
   if (!b) return;
   who = b.dataset.who;
-  $$('#whoPick .dot-btn').forEach(x => x.classList.toggle('on', x === b));
   renderWeek();
 });
 $('#printBtn').addEventListener('click', () => window.print());
@@ -555,6 +642,7 @@ window.addEventListener('resize', () => {
 
 async function load(){
   const { data, error } = await sb.from('schedules').select('*');
+  loadFailed = !!error;
   all = error ? [] : (data || []);
   render();
   // 못 읽은 것을 「비어 있어요, 채워보세요」로 보여 주면 부모가 있는 시간표를 다시 넣게 된다.
@@ -569,11 +657,10 @@ async function load(){
     ? '<button class="dot-btn primary small" id="addBtn">＋ 일정 넣기</button>' +
       '<button class="dot-btn small" id="copyBtn">학기 넘기기</button>'
     : '';
-  $('#hint').textContent = isAdmin
-    ? (all.length
-        ? '격자의 빈 칸을 누르면 그 시간에 바로 넣을 수 있어요. 이미 있는 일정을 누르면 고칩니다.'
-        : '아직 시간표가 비어 있어요. 격자의 빈 칸을 눌러 첫 수업부터 채워보세요.')
-    : (all.length ? '' : '아직 시간표가 없어요.');
+  // 비어 있을 때의 안내는 시간표 한가운데 쪽지가 한다(renderWeek)
+  $('#hint').textContent = isAdmin && all.length
+    ? '빈 칸을 누르면 그 시간에 바로 넣을 수 있어요. 이미 있는 일정을 누르면 고칩니다.'
+    : '';
 
   if (isAdmin) {
     $('#addBtn').addEventListener('click', () => openSheet(null, { who, mode:'w', weekday:1, start:'09:00' }));
@@ -590,9 +677,10 @@ function showGate(){
   }
   $('#app').hidden = true;
   gate.innerHTML =
+    '<div class="cork"><div class="pinned notice"><span class="lock"></span>' +
     '<p class="why">시간표에는 아이가 몇 시에 어디 있는지가 그대로&nbsp;담겨&nbsp;있어요.<br>' +
-    '그래서 이 쪽은 가족만 볼 수 있게 잠가 두었습니다.</p>';
-  mountLoginBox(gate, reboot);
+    '그래서 이 쪽은 가족만 볼 수 있게 잠가&nbsp;두었습니다.</p></div></div>';
+  mountLoginBox($('#gate .notice'), reboot);
   revealNow(gate);
   return false;
 }
@@ -606,6 +694,7 @@ async function reboot(){
   await refreshAuth();
   if (showGate()) await load();
   initReveal();
-  // 오늘 카드의 '지금'과 '다음까지 몇 분'은 시간이 지나면 틀려진다. 1분마다 다시 그린다.
-  setInterval(() => { if (!$('#app').hidden && all.length) renderToday(); }, 60000);
+  // 분이 바뀌는 때에 맞춰 1분마다. 덮어 둔 폰을 다시 켰을 때는 기다리지 않고 바로.
+  (function next(){ setTimeout(() => { tick(); next(); }, 60050 - Date.now() % 60000); })();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 })();

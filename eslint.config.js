@@ -87,6 +87,8 @@ const pairs = [
   { files: ['pages/outing-trips.js', 'pages/outing-map.js', 'pages/outing-places.js'] },
   // 공부 계획 — 셈(study-plan)·경험치(study-xp, 둘 다 node 점검도 같이 씀)과 화면
   { files: ['pages/study-plan.js', 'pages/study-xp.js', 'pages/study.js'] },
+  // 시간표 — 도트 그림·벽시계(time-art)와 화면
+  { files: ['pages/time-art.js', 'pages/time.js'] },
   // 인생 퀘스트의 📚 지혜 — life.js 가 study-xp 의 studyEvents 를 쓴다(셈 두 파일을 앞에 싣는다)
   { files: ['pages/life.js', 'pages/study-plan.js', 'pages/study-xp.js'] },
 ].map(p => ({
