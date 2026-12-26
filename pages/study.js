@@ -1,11 +1,11 @@
 // study.html 의 페이지 스크립트. 셈은 study-plan.js 에 있다.
-// 싣는 순서: supabase → common → study-plan → study-xp → (hero-walk, 있으면) → 이 파일.
+// 싣는 순서: supabase → common → study-plan → study-xp → (hero-walk, 있으면) → study-art(도트 그림) → 이 파일.
 
 buildChrome('study');
 buildBackdrop('study');
 
 const DAYNAME = ['일','월','화','수','목','금','토'];
-const AHEAD = 7;                                     // 「한 주 미리보기」 날 수
+const AHEAD = 7;                                     // 「한 주 계획」 날 수
 // 처음 쓰는 아이의 기본 공부 시간대 — 평일 16시·주말 10시부터 밤 11시 반까지(2026-10-05 부모: 집 공부는 보통 23:30 까지).
 // 학교·학원·그 밖 일정은 시간표에서 빠지니, 저녁 먹는 시간 같은 건 「공부 시간 정하기」에서 줄이면 된다
 const DEFAULT_WIN = { 0:[600,1410], 1:[960,1410], 2:[960,1410], 3:[960,1410], 4:[960,1410], 5:[960,1410], 6:[600,1410] };
@@ -27,7 +27,7 @@ let stampQ = [];                                     // 걷는 장면에 띄울 
 const toMin = t => { const p = String(t).split(':'); return (+p[0]) * 60 + (+p[1]); };
 const hhmm  = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const minLabel = m => ((m >= 60 ? Math.floor(m / 60) + '시간 ' : '') + (m % 60 || m < 60 ? (m % 60) + '분' : '')).trim();
+const minLabel = m => ((m >= 60 ? Math.floor(m / 60) + '시간\u00a0' : '') + (m % 60 || m < 60 ? (m % 60) + '분' : '')).trim();   // 「1시간 40분」이 줄 끝에서 갈라지지 않게
 const todayIso = () => studyIso(new Date());
 const canEdit = () => isAdmin || (me && me.author_key === who);
 
@@ -88,23 +88,21 @@ async function writePlan(k, p, apply){
 // 👍 부모 도장 — 그날 기록에 찍는다. 다른 기기에서 적은 「했어요」를 덮지 않게 서버의 지금 줄을 읽어 도장만 바꿔 쓴다
 async function toggleStamp(k){
   const day = todayIso(), cur = await sb.from('study_plans').select('data').eq('who', k).maybeSingle();
-  if (cur.error) { $('#hint').textContent = '도장을 찍지 못했어요 — ' + readableError(cur.error); render(); return; }
+  if (cur.error) { render(); $('#hint').textContent = '도장을 찍지 못했어요. ' + readableError(cur.error); return; }
   const data = (cur.data && cur.data.data) || JSON.parse(JSON.stringify(plans[k]));
   const stamps = Object.assign({}, data.stamps);
   if (stamps[day]) delete stamps[day]; else stamps[day] = { at: Date.now() };
   data.stamps = stamps;
   const { error } = await sb.from('study_plans').upsert({ who: k, data, updated_at: new Date().toISOString() });
-  if (error) { $('#hint').textContent = '도장을 찍지 못했어요 — ' + readableError(error); render(); return; }
+  if (error) { render(); $('#hint').textContent = '도장을 찍지 못했어요. ' + readableError(error); return; }
   if (stamps[day]) { sfx('sparkle'); cheer(HERO_NAMES[k] + '에게 👍 도장! 다음에 열면 보여요'); }
   await loadPlans(); render();
 }
-// 오늘 도장 — 부모에게는 찍는 단추, 다른 사람에게는 받은 표시만
-function stampTag(){
-  const got = !!(plan.stamps || {})[todayIso()];
-  if (isAdmin && !localOnly) return '<button type="button" class="dot-btn small stamp' + (got ? ' on' : '') + '" data-stamp="' + who + '" aria-pressed="' + got + '" title="' +
-    (got ? '한 번 더 누르면 도장을 지워요' : '오늘 공부에 「👍 잘했어」 도장을 찍어요') + '">' + (got ? '👍 도장 찍음' : '👍 도장') + '</button>';
-  return got ? '<span class="stamp on">👍 도장</span>' : '';
-}
+// 도장 찍는 단추는 부모에게만. 찍힌 도장(stampMark)은 누구에게나 칠판에 보인다
+const stamped = () => !!(plan.stamps || {})[todayIso()];
+const stampBtn = () => (!isAdmin || localOnly ? '' : '<button type="button" class="dot-btn small" data-stamp="' + who + '" title="' +
+  (stamped() ? '오늘 찍은 도장을 지워요' : '오늘 공부에 참 잘했어요 도장을 찍어요') + '">' + (stamped() ? '도장 지우기' : '👍 도장') + '</button>');
+const stampMark = () => (stamped() ? '<div class="great" role="img" aria-label="오늘 받은 부모님 도장, 참 잘했어요"><span>참 잘</span><span>했어요</span></div>' : '');
 
 // ---------- 셈에 넣을 것 ----------
 // 그 아이의 그날 일정(학교·학원)을 [시작, 끝] 분으로. 시간표 쪽(time.js itemsOn)과 같은 규칙.
@@ -154,46 +152,43 @@ function syncFree(days){
 }
 
 // ---------- 그리기 ----------
+// 칠판(오늘 할 것)과 책상(여유)은 보는 아이 수만큼 칸을 나눈다. 한 주 계획·할 일 넣기는 한 아이를 볼 때만
 function render(){
-  const both = view === 'both';
-  $('#single').hidden = both; $('#both').hidden = !both;
-  if (both) { renderBoth(); renderGrass(); $('#tools').hidden = true; return; }
-  const r = compute();
-  syncFree(r.days);
-  const byId = Object.fromEntries(plan.tasks.map(t => [t.id, t]));
-  renderToday(r, byId);
-  renderGrass();
-  renderCushion(r);
-  renderWeek(r, byId);
-  $('#tools').hidden = !canEdit();
-  $('#hint').textContent = (canEdit() ? '여유 카드를 누르면 고치거나 지울 수 있어요. ' : '') +
-    (localOnly ? '지금은 이 기기에만 저장돼요.' : '') +
-    (isLoggedIn ? '' : '보기만 할 수 있어요. 고치거나 「했어요」를 누르려면 위의 로그인을 눌러 주세요.');
-}
-
-// 둘을 나란히 — 아이마다 「오늘 할 것」과 여유 카드. 잔디·한 주·할 일 넣기는 탭에서 한 아이씩
-function renderBoth(){
-  $('#both').innerHTML = ['sua', 'yona'].map(k =>
-    '<div class="bcol" data-k="' + k + '"><h3 class="day-head">' + HERO_NAMES[k] +
-      ' <button type="button" class="dot-btn small" data-more="' + k + '">자세히 ›</button></h3>' +
-      '<div class="box today"></div><div class="cush"></div></div>').join('');
-  ['sua', 'yona'].forEach(k => withKid(k, () => {
-    const r = compute(), col = $('#both [data-k="' + k + '"]');
+  const both = view === 'both', kids = both ? ['sua', 'yona'] : [who];
+  const now = new Date(), n = x => '<i>' + x + '</i>';
+  $('#bdDate').innerHTML = n(now.getMonth() + 1) + '월 ' + n(now.getDate()) + '일 ' + DAYNAME[now.getDay()] + '요일';
+  const board = $('#bdCols'), desk = $('#deskCols');
+  board.classList.toggle('two', both);
+  desk.classList.toggle('two', both);
+  desk.classList.toggle('ro', !both && !canEdit());    // 눌러도 열릴 것이 없으면 누르는 모양을 안 낸다
+  board.innerHTML = kids.map(k => '<div class="todo" data-k="' + k + '"></div>').join('');
+  desk.innerHTML = kids.map(k => '<div class="cush" data-k="' + k + '"></div>').join('');
+  kids.forEach(k => withKid(k, () => {
+    const r = compute(), byId = Object.fromEntries(plan.tasks.map(t => [t.id, t]));
     syncFree(r.days);
-    renderToday(r, Object.fromEntries(plan.tasks.map(t => [t.id, t])), col.querySelector('.today'));
-    renderCushion(r, col.querySelector('.cush'));
+    renderToday(r, byId, board.querySelector('[data-k="' + k + '"]'));
+    renderCushion(r, desk.querySelector('[data-k="' + k + '"]'));
+    if (!both) renderWeek(r, byId);
   }));
-  $('#hint').textContent = '이름 옆 「자세히」나 위의 탭을 누르면 그 아이의 잔디·한 주·할 일 넣기가 나와요.' +
-    (isLoggedIn ? '' : ' 지금은 보기만 할 수 있어요 — 고치려면 로그인해 주세요.');
+  $('#weekPin').hidden = both;
+  $('#tools').hidden = both || !canEdit();
+  renderGrass();
+  const family = isAdmin || isLoggedIn;
+  $('#hint').textContent = (both ? "'자세히'나 위의 이름을 누르면 그 아이의 한\u00a0주\u00a0계획과 할\u00a0일\u00a0넣기가 나와요."
+    : canEdit() ? '문제집을 누르면 고치거나 지울 수 있어요.' : '지금은 보기만 할 수 있어요.') +
+    (localOnly ? ' 지금은 이 기기에만 저장돼요.' : '') +
+    (family ? '' : " 고치거나 '했어요'를 누르려면 위에서 로그인해\u00a0주세요.");
 }
-$('#both').addEventListener('click', e => {
-  const m = e.target.closest('[data-more]'), c = e.target.closest('.cc');
-  if (m) pick(m.dataset.more);
-  else if (c) {                                        // 여유 카드를 누르면 그 아이 탭으로 가서 고친다
-    const k = c.closest('[data-k]').dataset.k;
-    pick(k);
-    if (canEdit()) openSheet(plan.tasks.find(t => t.id === c.dataset.edit));
-  }
+$('#bdCols').addEventListener('click', e => {
+  const more = e.target.closest('[data-more]'), add = e.target.closest('[data-new]');
+  if (more) pick(more.dataset.more);
+  else if (add) { pick(add.dataset.new); openSheet(null); }
+});
+$('#deskCols').addEventListener('click', e => {        // 문제집을 누르면 그 아이 탭으로 가서 고친다
+  const c = e.target.closest('.cc');
+  if (!c) return;
+  pick(c.closest('[data-k]').dataset.k);
+  if (canEdit()) openSheet(plan.tasks.find(t => t.id === c.dataset.edit));
 });
 
 // 오늘 몫 중 아직 안 한 분
@@ -205,72 +200,66 @@ function fireTag(){
   if (!s.alive) return '';
   const goal = s.days < 7 ? 7 : s.days < 30 ? 30 : 0, more = goal - s.days;
   return '<span class="fire' + (s.graceUsed ? ' ember' : '') + '" title="하루 빠지는 건 봐줘요. 이틀 연속 빠지면 끊겨요.">' +
-    (s.graceUsed ? '🔥 불씨 · 오늘 하면 ' + (s.days + 1) + '일' : '🔥 연속 ' + s.days + '일') +
+    (s.graceUsed ? '🔥 불씨, 오늘 하면 ' + (s.days + 1) + '일' : '🔥 연속 ' + s.days + '일') +
     (goal && more <= 3 ? '<em>' + more + '일 더 하면 배지!</em>' : '') + '</span>';
 }
 
 function renderToday(r, byId, el){
-  const now = new Date();
-  const list = r.byDay[todayIso()] || [];
-  const total = list.reduce((a, x) => a + x.min, 0);
-  const left = leftToday(r, byId);
-  let html = '<h4>오늘 할 것 · ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAYNAME[now.getDay()] + '요일' + fireTag() + stampTag() +
-    (total ? '<small>' + (left ? '남은 시간 약 ' + minLabel(left) : '오늘 몫 끝! 🎉') + ' / 모두 ' + minLabel(total) + '</small>' : '') + '</h4>';
+  const list = r.byDay[todayIso()] || [], total = list.reduce((a, x) => a + x.min, 0), left = leftToday(r, byId);
+  let html = '<div class="hd"><b class="' + who + '">' + HERO_NAMES[who] + '</b>' + fireTag() + stampBtn() +
+    (view === 'both' ? '<button type="button" class="dot-btn small" data-more="' + who + '" aria-label="' + HERO_NAMES[who] + ' 자세히">자세히</button>' : '') + '</div>';
+  if (total) html += '<p class="sum">' + (left ? '남은 시간 약 ' + minLabel(left) + ', 모두 ' + minLabel(total) : '오늘 몫 끝! 🎉 모두 ' + minLabel(total)) + '</p>';
   if (!list.length) {
-    html += '<div class="none">' + (plan.tasks.length ? '오늘은 정해진 공부가 없어요. 쉬어도 돼요!' : '아직 할 일이 없어요. 아래 「할 일 넣기」로 시작해요.') + '</div>';
+    html += '<div class="none"><span class="sun"></span>' + (plan.tasks.length ? '오늘은 정해진 공부가 없어요.<br>쉬어도 돼요!'
+      : '아직 할 일이 없어요.<br>숙제나 문제집을 넣으면 여기에 오늘\u00a0몫이\u00a0적혀요.') +
+      (canEdit() && !plan.tasks.length ? '<br><button type="button" class="dot-btn small primary" data-new="' + who + '">＋ 할 일 넣기</button>' : '') + '</div>';
   } else {
     html += '<ul>' + list.map(x => {
       const t = byId[x.id], got = doneToday(t), rest = Math.max(0, x.units - got);
-      return '<li class="' + (rest ? '' : 'ok') + '">' +
-        '<span class="nm">' + escapeHTML(t.title) + '</span>' +
-        '<span class="amt">' + x.units + escapeHTML(t.unit) + '</span>' +
-        '<span class="min">약 ' + minLabel(x.min) + (got ? ' · ' + got + escapeHTML(t.unit) + ' 했어요' : '') + '</span>' +
-        (canEdit() ? '<span class="go"><input type="number" min="1" step="1" inputmode="numeric" value="' + (rest || 1) + '" data-amt="' + escapeHTML(t.id) + '" aria-label="' + escapeHTML(t.title) + ' 한 만큼(' + escapeHTML(t.unit) + ')">' +
-          '<button class="dot-btn small primary" data-did="' + escapeHTML(t.id) + '" aria-label="' + escapeHTML(t.title) + ' 했어요">했어요</button>' +
-          (got ? '<button class="dot-btn small" data-undo="' + escapeHTML(t.id) + '" title="오늘 적은 것 되돌리기" aria-label="' + escapeHTML(t.title) + ' 오늘 적은 것 되돌리기">↶</button>' : '') + '</span>' : '') +
-        '<span class="bar"><i style="width:' + Math.min(100, got / x.units * 100) + '%"></i></span>' +
-      '</li>';
+      const id = escapeHTML(t.id), title = escapeHTML(t.title), unit = escapeHTML(t.unit);
+      // 오늘 몫을 채운 뒤에도 더 할 수 있다 — 문제집이 끝나지 않았으면 칸을 남겨 둔다
+      const add = doneOf(t) < t.total ? '<input type="number" min="1" step="1" inputmode="numeric" value="' + (rest || 1) + '" data-amt="' + id + '" aria-label="' + title + ' 한 만큼(' + unit + ')">' +
+        '<button class="dot-btn small' + (rest ? ' primary' : '') + '" data-did="' + id + '" aria-label="' + title + (rest ? ' 했어요' : ' 더 했어요') + '">' + (rest ? '했어요' : '더 했어요') + '</button>' : '';
+      return '<li' + (rest ? '' : ' class="ok"') + '><span class="ck"></span><span class="nm">' + title + '</span><span class="amt">' + x.units + unit + '</span>' +
+        '<div class="l2"><span class="min">' + (rest ? '약 ' + minLabel(x.min) + (got ? ', ' + got + unit + ' 했어요' : '') : '다 했어요' + (got > x.units ? ', 모두 ' + got + unit : '')) + '</span>' +
+        (canEdit() ? '<span class="go">' + add +
+          (got ? '<button class="dot-btn small" data-undo="' + id + '" title="오늘 적은 것 되돌리기" aria-label="' + title + ' 오늘 적은 것 되돌리기">되돌리기</button>' : '') + '</span>' : '') + '</div>' +
+        (rest ? '<span class="bar"><i style="width:' + Math.min(100, got / x.units * 100) + '%"></i></span>' : '') + '</li>';
     }).join('') + '</ul>';
   }
-  (el || $('#today')).innerHTML = html;
+  el.innerHTML = html + stampMark();
 }
 
-// 이번 달 공부 잔디 — 진하기는 그날 공부한 분(30·60·90분 경계), 색은 아이마다(수아 코랄·연아 민트).
-// 「둘 다」면 한 칸을 대각선으로 반반 — 왼쪽 위 수아, 오른쪽 아래 연아
-const GRASS_RGB = { sua: '255,127,138', yona: '108,199,179' };
-const grassTint = (k, min) => { const a = min <= 0 ? 0 : min < 30 ? 0.3 : min < 60 ? 0.55 : min < 90 ? 0.8 : 1; return a ? 'rgba(' + GRASS_RGB[k] + ',' + a + ')' : 'transparent'; };
+// 이번 달 공부 잔디 — 그날 공부한 분(30·60·90분 경계)만큼 새싹에서 꽃까지 자란다. 꽃 색은 아이마다(수아 분홍·연아 민트).
+// 「둘 다」면 한 칸에 둘을 나란히 — 왼쪽이 수아, 오른쪽이 연아
+const grow = min => (min <= 0 ? 0 : min < 30 ? 1 : min < 60 ? 2 : min < 90 ? 3 : 4);
 function renderGrass(){
   const now = new Date(), at = gridAt || { y: now.getFullYear(), m: now.getMonth() + 1 };
-  const kids = view === 'both' ? ['sua', 'yona'] : [who];
-  const grids = Object.fromEntries(kids.map(k => [k, monthGrid(plans[k], at.y, at.m)]));
-  const g = grids[kids[0]], today = todayIso();
-  const lead = (g[0].wd + 6) % 7;                      // 월요일부터
+  const kids = view === 'both' ? ['sua', 'yona'] : [who], two = kids.length > 1;
+  const grids = kids.map(k => monthGrid(plans[k], at.y, at.m)), g = grids[0], today = todayIso();
+  const lead = (g[0].wd + 6) % 7, tail = (7 - (lead + g.length) % 7) % 7;      // 월요일부터
   const isNow = at.y === now.getFullYear() && at.m === now.getMonth() + 1;
+  const plant = (k, step, cls) => '<i class="pl ' + k + step + (cls || '') + '"></i>';
   const cell = (x, i) => {
-    const mins = kids.map(k => grids[k][i].min), open = kids.some(k => grids[k][i].open);
-    const bg = kids.length === 1 ? grassTint(kids[0], mins[0])
-      : 'linear-gradient(135deg,' + grassTint('sua', mins[0]) + ' 50%,' + grassTint('yona', mins[1]) + ' 50%)';
-    const tip = x.date + kids.map((k, j) => mins[j] ? ' · ' + (kids.length > 1 ? HERO_NAMES[k] + ' ' : '') + minLabel(mins[j]) : '').join('') + (open ? '' : ' · 쉬는 날');
-    return '<span class="c' + (open ? '' : ' off') + (x.date === today ? ' now' : '') + '" title="' + tip + '" role="img" aria-label="' + tip + '"' +
-      (mins.some(m => m > 0) ? ' style="background:' + bg + '"' : '') + '>' + x.day + '</span>';
+    const mins = grids.map(q => q[i].min), open = grids.some(q => q[i].open);
+    const tip = x.date + kids.map((k, j) => mins[j] ? ', ' + (two ? HERO_NAMES[k] + ' ' : '') + minLabel(mins[j]) : '').join('') + (open ? '' : ', 쉬는 날');
+    return '<span class="c' + (open ? '' : ' off') + (x.date === today ? ' now' : '') + '" title="' + tip + '" role="img" aria-label="' + tip + '">' + x.day +
+      kids.map((k, j) => grow(mins[j]) ? plant(k, grow(mins[j]), two ? (j ? ' b' : ' a') : '') : '').join('') + '</span>';
   };
-  const sum = kids.map(k => {
-    const gg = grids[k], n = gg.filter(x => x.units > 0).length, op = gg.filter(x => x.open);
-    const full = op.length > 0 && op.every(x => x.units > 0);
-    return (kids.length > 1 ? '<i class="gdot" style="background:rgb(' + GRASS_RGB[k] + ')"></i>' + HERO_NAMES[k] + ' ' : '') + n + '일' + (full ? ' 🎉' : '');
-  }).join(' · ');
-  const legend = kids.map(k => (kids.length > 1 ? HERO_NAMES[k] + ' ' : '조금 ') +
-    [10, 40, 70, 100].map(m => '<i style="background:' + grassTint(k, m) + '"></i>').join('') + (kids.length > 1 ? '' : ' 많이')).join(' &nbsp; ');
+  const sum = kids.map((k, j) => {
+    const n = grids[j].filter(x => x.units > 0).length, op = grids[j].filter(x => x.open);
+    return '<div class="row">' + plant(k, 4) + '<span>' + HERO_NAMES[k] + ' <b>' + n + '</b>일 공부' + (op.length && op.every(x => x.units > 0) ? ' 🎉' : '') + '</span></div>';
+  }).join('');
   $('#grass').innerHTML =
-    '<div class="gh"><button type="button" class="dot-btn small" data-gm="-1" aria-label="앞 달">◀</button>' +
+    '<section class="pin grass"><h3>이번 달 공부 잔디</h3>' +
+      '<div class="gh"><button type="button" class="dot-btn small" data-gm="-1" aria-label="앞 달">◀</button>' +
       '<b>' + at.y + '년 ' + at.m + '월</b>' +
       '<button type="button" class="dot-btn small" data-gm="1" aria-label="다음 달"' + (isNow ? ' disabled' : '') + '>▶</button></div>' +
-    '<div class="gcal">' + ['월','화','수','목','금','토','일'].map(d => '<span class="wd">' + d + '</span>').join('') +
-      '<span></span>'.repeat(lead) + g.map(cell).join('') +
-    '</div>' +
-    '<p class="gsum">' + (isNow ? '이번 달 ' : at.m + '월에 ') + sum + ' 공부</p>' +
-    '<div class="glegend">' + legend + '</div>' +
-    (kids.length > 1 ? '<p class="glegend">한 칸의 왼쪽 위 ◤ 는 수아, 오른쪽 아래 ◢ 는 연아예요.</p>' : '');
+      '<div class="gcal">' + ['월','화','수','목','금','토','일'].map(d => '<span class="wd">' + d + '</span>').join('') +
+      '<span class="bl"></span>'.repeat(lead) + g.map(cell).join('') + '<span class="bl"></span>'.repeat(tail) + '</div></section>' +
+    '<section class="pin note"><h3>' + (isNow ? '이번 달' : at.m + '월') + '</h3>' + sum +
+      '<div class="leg">' + [['조금', ' 했어요'], ['30분', ' 넘게'], ['1시간', ' 넘게'], ['1시간 반', ' 넘게']].map((t, i) =>
+        '<span>' + plant(kids[0], i + 1) + '<span>' + t[0] + '<small>' + t[1] + '</small></span></span>').join('') + '</div></section>';
 }
 $('#grass').addEventListener('click', e => {
   const b = e.target.closest('[data-gm]');
@@ -289,11 +278,11 @@ function studyLv(){
   return lv;
 }
 function mountWalk(){
-  const cv = $('#studyWalk');
+  const cv = $('#studyWalk'), none = typeof window.HEROWALK === 'undefined';
   if (walk && walk.destroy) walk.destroy();
   walk = null;
-  if (typeof window.HEROWALK === 'undefined') { cv.hidden = true; return; }
-  cv.hidden = false;
+  $('#walkWin').hidden = none;                         // 걷는 장면을 못 받으면 창문째 뺀다
+  if (none) return;
   walk = window.HEROWALK.mount(cv, {
     kids: view === 'both' ? ['sua', 'yona'] : [who], compact: true,
     getStats: k => withKid(k, () => ({ wisdom: { lv: studyLv() } })),
@@ -311,6 +300,10 @@ function mountWalk(){
   });
 }
 
+// 문제집 색 — 책상의 책과 한 주 계획의 쪽지가 같은 색이다. 넣은 차례대로 돌려 쓴다
+const BOOK = ['#ff9aa2', '#8ec9ee', '#ffd979', '#7fd0bd', '#c5b3ee', '#f7b27a'];
+const bookColor = id => BOOK[Math.max(0, plan.tasks.findIndex(t => t.id === id)) % BOOK.length];
+
 function renderCushion(r, el){
   const today = todayIso();
   const rows = plan.tasks.map(t => {
@@ -321,39 +314,40 @@ function renderCushion(r, el){
     const days = Math.round((new Date(t.due) - new Date(today)) / 86400000);
     // 마감이 지났으면 오늘 빈 시간이 남아도 「넉넉」이 아니다 — 맨 위(급함)로 올린다
     const lv = doneOf(t) >= t.total ? 'done' : days < 0 ? 'short' : cushionLevel(p);
-    const dd = lv === 'done' ? '끝' : days < 0 ? '마감 지남' : days === 0 ? '오늘까지' : 'D-' + days;
+    const dd = lv === 'done' ? '<b>끝</b>' : days < 0 ? '마감<br>지남' : days === 0 ? '오늘<br>까지' : '<b>D-' + days + '</b>';
     const label = {
       done: '다 했어요 👏',
-      easy: '넉넉해요 · 여유 ' + minLabel(p.cushion),
-      tight: '빠듯해요 · 여유 ' + minLabel(p.cushion),
-      short: p.cushion < 0 ? '시간이 ' + minLabel(-p.cushion) + ' 모자라요' : '마감이 지났어요 · 오늘 끝내요',
+      easy: '넉넉해요, 여유 ' + minLabel(p.cushion),
+      tight: '빠듯해요, 여유 ' + minLabel(p.cushion),
+      short: p.cushion < 0 ? '시간이 ' + minLabel(-p.cushion) + ' 모자라요' : '마감이 지났어요, 오늘 끝내요',
     }[lv];
-    const fill = p.room ? Math.min(100, p.need / p.room * 100) : (p.need ? 100 : 0);
+    // 연필에서 깎여 나간 길이 = 빈 시간 가운데 남은 일. 모자라면 심만 남긴다(자리는 꾸밈 규칙이 비운다)
+    const used = lv === 'done' ? 0 : lv === 'short' || !p.room ? 100 : Math.min(100, p.need / p.room * 100);
     return { t, lv, html:
-      '<button type="button" class="cc lv-' + lv + '" data-edit="' + escapeHTML(t.id) + '">' +
-        '<div class="top"><b>' + escapeHTML(t.title) + '</b><span class="dd">' + dd + '</span></div>' +
-        '<div class="sub">' + doneOf(t) + ' / ' + t.total + escapeHTML(t.unit) +
-          (lv === 'done' ? '' : ' · 남은 일 ' + minLabel(p.need) + ' · 빈 시간 ' + minLabel(p.room)) + '</div>' +
-        '<div class="cbar"><i style="width:' + (lv === 'done' ? 100 : fill) + '%"></i></div>' +
-        '<div class="lv">' + label + '</div>' +
+      '<button type="button" class="cc lv-' + lv + '" data-edit="' + escapeHTML(t.id) + '" style="--c:' + bookColor(t.id) + '">' +
+        '<span class="top"><span class="lab"><b>' + escapeHTML(t.title) + '</b><small>' + doneOf(t) + ' / ' + t.total + escapeHTML(t.unit) +
+          (lv === 'done' ? '' : ', 남은\u00a0일\u00a0' + minLabel(p.need)) + '</small></span><span class="dd">' + dd + '</span></span>' +
+        '<span class="pcl"' + (lv === 'done' ? '' : ' title="빈 시간 ' + minLabel(p.room) + ' 가운데 남은 일 ' + minLabel(p.need) + '"') + '><span class="cut" style="width:' + used + '%"></span><span class="pen"></span></span>' +
+        '<span class="lv">' + label + '</span>' +
       '</button>' };
   });
   // 급한 것부터: 모자람 → 빠듯 → 넉넉 → 끝
   const order = { short: 0, tight: 1, easy: 2, done: 3 };
   rows.sort((a, b) => order[a.lv] - order[b.lv] || (a.t.due < b.t.due ? -1 : 1));
-  (el || $('#cush')).innerHTML = rows.length ? rows.map(x => x.html).join('') : '<p class="hint">할 일을 넣으면 여기에 여유가 보여요.</p>';
+  el.innerHTML = rows.length ? rows.map(x => x.html).join('')
+    : '<p class="hint">' + (view === 'both' ? HERO_NAMES[who] + ' 자리는 아직 비어 있어요.' : '할 일을 넣으면 여기에 문제집이 놓여요.') + '</p>';
 }
 
 function renderWeek(r, byId){
   const today = todayIso();
   $('#week').innerHTML = r.days.slice(0, AHEAD).map(day => {
-    const list = r.byDay[day.date] || [];
-    const used = list.reduce((a, x) => a + x.min, 0);
-    return '<div class="d' + (day.date === today ? ' today' : '') + '">' +
+    const list = r.byDay[day.date] || [], used = list.reduce((a, x) => a + x.min, 0);
+    return '<div class="d' + (day.date === today ? ' now' : '') + '">' +
       '<h5>' + DAYNAME[day.wd] + '<small>' + (day.d.getMonth() + 1) + '/' + day.d.getDate() + '</small></h5>' +
-      '<div class="fr">' + (day.free ? minLabel(used) + ' / ' + minLabel(day.free) : '쉬는 날') + '</div>' +
-      list.map(x => '<div class="chip" title="' + escapeHTML(byId[x.id].title + ' ' + x.units + byId[x.id].unit) + '"><b>' +
-        escapeHTML(byId[x.id].title) + '</b> <span>' + x.units + escapeHTML(byId[x.id].unit) + '</span></div>').join('') +
+      '<div class="fr">' + (!day.free ? '쉬는 날' : used ? minLabel(used) : '비어 있음') + '</div>' +
+      (day.free ? '<div class="mt" title="빈 시간 ' + minLabel(day.free) + ' 가운데 ' + minLabel(used) + '"><i style="width:' + Math.min(100, used / day.free * 100) + '%"></i></div>' : '') +
+      list.map(x => { const t = byId[x.id], what = x.units + escapeHTML(t.unit);
+        return '<div class="chip" style="--c:' + bookColor(x.id) + '" title="' + escapeHTML(t.title) + ' ' + what + '"><b>' + escapeHTML(t.title) + '</b> <span>' + what + '</span></div>'; }).join('') +
     '</div>';
   }).join('');
 }
@@ -362,10 +356,10 @@ function renderWeek(r, byId){
 $('#app').addEventListener('click', e => {
   const sb2 = e.target.closest('[data-stamp]');
   if (sb2) { sb2.disabled = true; toggleStamp(sb2.dataset.stamp); return; }
-  const did = e.target.closest('.today [data-did]'), undo = e.target.closest('.today [data-undo]');
+  const did = e.target.closest('[data-did]'), undo = e.target.closest('[data-undo]');
   if (!did && !undo) return;
   const col = e.target.closest('[data-k]');
-  if (col) withKid(col.dataset.k, () => logDone(e, did, undo, col)); else logDone(e, did, undo, $('#today'));
+  withKid(col.dataset.k, () => logDone(e, did, undo, col));
 });
 async function logDone(e, did, undo, box){
   const id = (did || undo).dataset[did ? 'did' : 'undo'];
@@ -394,7 +388,7 @@ async function logDone(e, did, undo, box){
   // 못 올린 것은 화면에서도 되돌린다 — 저장은 바꾼 것만 올리므로, 그대로 두면 한 것처럼 보이기만 하고 영영 안 올라간다
   if (err) { if (was == null) delete t.log[day]; else t.log[day] = was; }
   render();
-  if (err) $('#hint').textContent = '저장하지 못했어요 — ' + err;
+  if (err) $('#hint').textContent = '저장하지 못했어요. ' + err;
 }
 
 // 화면 아래 잠깐 뜨는 축하 한 줄
@@ -464,10 +458,6 @@ $('#fDel').addEventListener('click', async () => {
   const err = await savePlan(d => { d.tasks = d.tasks.filter(t => t.id !== id); });
   if (err) { p.tasks = was; $('#fMsg').className = 'msg error'; $('#fMsg').textContent = '지우지 못했어요 — ' + err; return; }
   closeSheet(); render();
-});
-$('#cush').addEventListener('click', e => {
-  const b = e.target.closest('[data-edit]');
-  if (b && canEdit()) openSheet(plan.tasks.find(t => t.id === b.dataset.edit));
 });
 $('#addBtn').addEventListener('click', () => openSheet(null));
 

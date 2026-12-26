@@ -16,111 +16,222 @@
 <link href="/fonts/dot.css" rel="stylesheet">
 <link href="./style.css" rel="stylesheet">
 <style>
-
-  .who-pick{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  /* 쪽 전체가 교실 한 칸이다(2026-12-26 로키즈가 시안을 보고 채택).
+     창문 = 걷는 장면 · 칠판 = 오늘 할 것 · 책상 = 마감까지 여유 · 게시판 = 한 주 계획과 공부 잔디.
+     도트 그림(--box·--pl·.pl 따위)은 pages/study-art.js 가 그려 넣는다. */
+  .who-pick{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
   .who-pick .dot-btn{background:var(--cream);}
-  .who-pick .dot-btn.on{background:var(--coral); color:var(--ink);}
-  .day-head{margin:0 0 14px; font-size:17px; font-weight:900;
-    border-bottom:var(--px) solid var(--ink); padding-bottom:8px;}
+  .who-pick .dot-btn.on{background:var(--lemon); color:var(--ink);}
   .hint{font-size:12.5px; color:var(--ink-soft); line-height:1.7;}
-  .box{border:var(--px) solid var(--ink); background:var(--paper);
-    box-shadow:var(--px) var(--px) 0 rgba(47,42,36,.28); margin-bottom:30px;}
+  .tools{display:flex; gap:9px; flex-wrap:wrap;}
+  /* 도트 글꼴은 12의 배수에서만 칸이 딱 떨어진다 */
+  .bd-date, .todo .hd b, .todo li .nm, .todo li .amt, .great, .sec h3, .cc .dd, .pin h3, .grass .gh b, .note .row b{
+    font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif;}
 
-  /* ---------- 오늘 할 것 ---------- */
-  .today > h4{margin:0; padding:12px 16px; font-size:15px; font-weight:900; background:var(--lemon);
-    border-bottom:var(--px) solid var(--ink); display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;}
-  .today > h4 small{font-size:12px; font-weight:800; margin-left:auto;}
-  .today ul{list-style:none; margin:0; padding:4px 0;}
-  .today li{display:flex; gap:10px; align-items:center; padding:10px 16px; flex-wrap:wrap;
-    border-bottom:2px dashed rgba(47,42,36,.18);}
-  .today li:last-child{border-bottom:none;}
-  .today li .nm{font-weight:900; font-size:14.5px;}
-  .today li .amt{font-size:13px; font-weight:800;}
-  .today li .min{font-size:12px; color:var(--ink-soft);}
-  .today li .go{margin-left:auto; display:flex; gap:6px; align-items:center;}
-  .today li .go input{width:64px; text-align:right;}
-  .today li.ok{background:var(--mint);}
-  .today li.ok .nm::after{content:' ✔';}
-  .today .none{padding:18px 16px; font-size:13.5px; color:var(--ink-soft);}
-  .bar{height:8px; border:2px solid var(--ink); background:var(--cream); flex-basis:100%; position:relative;}
-  .bar i{position:absolute; inset:0 auto 0 0; background:var(--ink);}
+  .room{border:var(--px) solid var(--ink); box-shadow:var(--px) var(--px) 0 rgba(47,42,36,.28); margin-bottom:18px;}
+  .wall{padding:22px 24px 0; background:#f1ead3 repeating-linear-gradient(90deg, transparent 0 46px, rgba(160,140,95,.09) 46px 48px);}
+  .skirt{height:38px; margin:20px -24px 0; border-top:var(--px) solid var(--ink); box-shadow:inset 0 5px 0 #c4ddcd;
+    background:#a5c8b4 repeating-linear-gradient(90deg, transparent 0 62px, rgba(47,93,74,.28) 62px 64px);}
 
-  /* ---------- 여유 ---------- */
-  .cush{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-bottom:30px;}
-  .cc{border:var(--px) solid var(--ink); background:var(--paper); padding:12px 14px 13px;
-    box-shadow:var(--px) var(--px) 0 rgba(47,42,36,.28); cursor:pointer; text-align:left;
-    font-family:inherit; color:var(--ink);}
-  .cc:hover{filter:brightness(1.03);}
-  .cc .top{display:flex; gap:8px; align-items:baseline;}
-  .cc .top b{font-size:14.5px; font-weight:900;}
-  .cc .top .dd{margin-left:auto; font-size:11.5px; font-weight:900; border:2px solid var(--ink); padding:0 5px;}
-  .cc .sub{font-size:12px; color:var(--ink-soft); margin:4px 0 9px;}
-  /* 막대 하나에 「마감까지 빈 시간」 전체를 깔고, 그 위에 「남은 일」을 얹는다.
-     남은 일이 막대를 넘치면 시간이 모자란 것이다 — 숫자보다 먼저 눈에 들어온다. */
-  .cbar{height:14px; border:2px solid var(--ink); background:var(--cream); position:relative; overflow:hidden;}
-  .cbar i{position:absolute; inset:0 auto 0 0;}
-  .cc .lv{margin-top:8px; font-size:12.5px; font-weight:900;}
-  .lv-easy  .cbar i{background:var(--mint);}
-  .lv-tight .cbar i{background:var(--lemon);}
-  .lv-short .cbar i{background:#e8735f;}
-  .lv-short .lv{color:#c0392b;}
-  .lv-done{opacity:.6;}
-  .lv-done .cbar i{background:var(--mint);}
+  /* ---------- 창문 — 걷는 장면이 창밖 풍경 ---------- */
+  .win{position:relative; padding:10px; background:#a8764a; border:var(--px) solid var(--ink); box-shadow:inset 0 0 0 3px #bf8a58;}
+  .win .walk{display:block; width:calc(100% - 80px); height:170px; margin:0 40px; image-rendering:pixelated;
+    border:solid var(--ink); border-width:var(--px) 0; background:var(--sky-soft);}
+  .win::before, .win::after{content:''; position:absolute; top:10px; bottom:10px; width:44px; z-index:1; pointer-events:none; border:var(--px) solid var(--ink);
+    background:repeating-linear-gradient(90deg, #f7c9c4 0 6px, #f0b3ae 6px 9px, #fbdad5 9px 12px);}
+  .win::before{left:10px;}
+  .win::after{right:10px;}
+  .sill{height:12px; margin:0 -8px 22px; background:#bf8a58; border:var(--px) solid var(--ink); border-top:0;}
 
-  /* ---------- 한 주 미리보기 ---------- */
-  .week{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); margin-bottom:12px;}
-  .week .d{border-right:1px solid rgba(47,42,36,.18); min-height:120px; padding:0 0 6px;}
-  .week .d:last-child{border-right:none;}
-  .week .d h5{margin:0 0 5px; padding:7px 2px; text-align:center; font-size:12.5px; font-weight:900;
-    background:var(--cream); border-bottom:var(--px) solid var(--ink);}
-  .week .d h5 small{display:block; font-size:10.5px; font-weight:700; color:var(--ink-soft);}
-  .week .d.today h5{background:var(--lemon);}
-  .week .d .fr{font-size:10.5px; color:var(--ink-soft); text-align:center; margin-bottom:4px;}
-  .week .chip{margin:3px 4px; padding:3px 4px; border:2px solid var(--ink); font-size:11px; line-height:1.3;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .week .chip b{font-weight:900;}
+  /* ---------- 칠판 — 오늘 할 것 ---------- */
+  .board{--chalk-soft:#d8e4d4; --chalk-line:rgba(244,241,228,.35);
+    display:grid; grid-template-columns:minmax(0,1fr) 62px; color:#f4f1e4;
+    border:10px solid #a8764a; outline:var(--px) solid var(--ink); box-shadow:inset 0 0 0 var(--px) var(--ink);
+    background:#2f5d4a linear-gradient(100deg, transparent 20%, rgba(255,255,255,.045) 32%, transparent 44%, transparent 60%, rgba(255,255,255,.035) 72%, transparent 84%);}
+  .bd-date{writing-mode:vertical-rl; padding:20px 0; border-left:2px dashed var(--chalk-line);
+    line-height:62px; font-size:24px; letter-spacing:.06em; white-space:nowrap;}
+  .bd-date i{font-style:normal; text-combine-upright:all;}            /* 세로로 쓴 날짜에서 숫자는 눕지 않게 */
+  .bd-cols{display:grid; grid-template-columns:minmax(0,1fr); min-width:0;}
+  .bd-cols.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .todo{padding:18px 20px 20px; min-height:236px;}
+  .two .todo + .todo{border-left:2px dashed var(--chalk-line);}
+  .todo .hd{display:flex; align-items:center; gap:10px; min-height:38px;}
+  .todo .hd b{font-size:24px; line-height:1; font-weight:700; white-space:nowrap;}
+  .todo .hd .sua{color:#ffb3ba;}
+  .todo .hd .yona{color:#a9e3d3;}
+  .todo .hd .dot-btn{margin-left:auto; padding:7px 10px; white-space:nowrap;}
+  .todo .hd .dot-btn + .dot-btn{margin-left:0;}
+  .todo .fire{font-size:13px; line-height:1.35; font-weight:800; color:#ffe08a;}
+  .todo .fire em{display:block; font-style:normal; font-weight:700; color:var(--chalk-soft);}
+  .todo .fire.ember{color:var(--chalk-soft);}
+  .todo .sum{margin:8px 0 4px; font-size:14px; font-weight:700; color:var(--chalk-soft);}
+  .todo ul{list-style:none; margin:0; padding:0;}
+  .todo li{display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:6px 12px; align-items:center; padding:14px 0 13px;}
+  .todo li + li{border-top:2px dotted rgba(244,241,228,.28);}
+  .todo li .ck{width:26px; height:26px; align-self:start; background:var(--box) center / 100% 100% no-repeat;}
+  .todo li.ok .ck{background-image:var(--boxon);}
+  .todo li .nm{font-size:24px; line-height:1.2; font-weight:400; overflow-wrap:anywhere;}
+  .todo li.ok .nm{color:#a9c5b4; text-decoration:line-through #ffe08a 3px;}
+  .todo li .amt{font-size:24px; line-height:1; font-weight:700; color:#ffe08a; white-space:nowrap;}
+  .todo li .l2{grid-column:2 / -1; display:flex; align-items:center; justify-content:space-between; gap:6px 10px; flex-wrap:wrap;}
+  .todo li .min{font-size:14px; font-weight:600; color:var(--chalk-soft);}
+  .todo li .go{display:flex; gap:6px; margin-left:auto;}
+  .todo li .go input{width:58px; padding:6px 8px; text-align:center;}
+  .todo li .go .dot-btn{white-space:nowrap;}
+  .todo li .bar{grid-column:2 / -1; height:6px; background:repeating-linear-gradient(90deg, rgba(244,241,228,.4) 0 4px, transparent 4px 9px) 0 2px / 100% 2px no-repeat;}
+  .todo li .bar i{display:block; height:100%; background:#f4f1e4;}
+  .todo .none{margin:0; padding-top:26px; font-size:15px; font-weight:700; line-height:1.7; color:var(--chalk-soft);}
+  .todo .none .dot-btn{margin-top:14px;}
+  .todo .none .sun{display:block; width:96px; height:48px; margin-bottom:14px; background:var(--sun) left center / 100% 100% no-repeat;}
+  /* 부모 도장 — 27×27 도트를 3px 로 찍는다 */
+  .great{position:relative; width:81px; height:81px; margin:10px 4px -4px auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    color:#ff9aa2; font-size:12px; line-height:1;}
+  .great::before{content:''; position:absolute; inset:0; background:currentColor; -webkit-mask:var(--ring) center / 100% 100% no-repeat; mask:var(--ring) center / 100% 100% no-repeat;}
+  .tray{position:relative; height:16px; margin:0 14px; background:#bf8a58; border:var(--px) solid var(--ink); border-top:0;}
+  .tray::before, .tray::after{content:''; position:absolute; bottom:9px;}
+  .tray::before{left:26px; width:132px; height:12px; background:var(--chalks) center / 100% 100% no-repeat;}
+  .tray::after{right:34px; width:66px; height:21px; background:var(--eraser) center / 100% 100% no-repeat;}
 
+  /* ---------- 책상 — 마감까지 여유 ---------- */
+  .desk{position:relative; min-height:150px; padding:20px 24px 34px; border-top:var(--px) solid var(--ink);
+    background:#e2b57a repeating-linear-gradient(180deg, transparent 0 22px, rgba(150,98,45,.16) 22px 24px, transparent 24px 51px, rgba(150,98,45,.1) 51px 53px);}
+  .desk::after{content:''; position:absolute; left:0; right:0; bottom:0; height:9px; background:#b98447; border-top:var(--px) solid var(--ink);}
+  .sec{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .sec h3, .pin h3{margin:0; font-size:24px; line-height:1.2; font-weight:700;}
+  .sec p, .desk .hint{margin:0; font-size:14px; font-weight:600; color:#5a4022;}
+  .sec .tools{margin-left:auto;}
+  .dk{position:relative; display:grid; grid-template-columns:minmax(0,1fr);}
+  .dk.two{grid-template-columns:repeat(2,minmax(0,1fr)); gap:52px;}
+  .dk.two::before{content:''; position:absolute; left:50%; top:-6px; bottom:-10px; width:4px; margin-left:-2px;      /* 짝꿍 책상의 금 */
+    background:repeating-linear-gradient(180deg, #8f5c28 0 14px, transparent 14px 18px);}
+  .cush{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr)); gap:18px; align-content:start;}
+  .two .cush{grid-template-columns:minmax(0,1fr);}
+  /* 문제집 한 권 — 왼쪽은 책등, 오른쪽 아래는 속지. 색(--c)은 한 주 계획의 쪽지와 같다 */
+  .cc{position:relative; display:block; width:calc(100% - 6px); padding:0 14px 14px 34px; background:var(--c); border:var(--px) solid var(--ink);
+    box-shadow:2px 2px 0 #fffdf7, 4px 4px 0 #d9cdb8, 6px 6px 0 var(--ink); cursor:pointer; text-align:left; font-family:inherit; color:var(--ink);}
+  .cc::before{content:''; position:absolute; left:0; top:0; bottom:0; width:18px; background:rgba(47,42,36,.2); border-right:var(--px) solid var(--ink);}
+  .cc:hover{transform:translate(-2px,-2px);}
+  .ro .cc{cursor:default;}
+  .ro .cc:hover{transform:none;}
+  .cc > span{display:block;}
+  .cc .top{display:flex; align-items:flex-start; gap:14px;}
+  .cc .lab{flex:1; min-width:0; margin-top:13px; padding:9px 12px 10px; background:#fffdf7; border:var(--px) solid var(--ink);}
+  .cc .lab b{display:block; font-size:17px; font-weight:800; line-height:1.3; overflow-wrap:anywhere;}
+  .cc .lab small{display:block; margin-top:3px; font-size:13px; font-weight:600; color:var(--ink-soft);}
+  .cc .dd{flex:none; min-width:48px; margin-top:-2px; padding:9px 6px 12px; background:#fffdf7; border:var(--px) solid var(--ink); font-size:12px; font-weight:700; line-height:1.15; text-align:center;
+    clip-path:polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);}
+  .cc .dd b{display:block; font-size:24px; font-weight:700; line-height:1;}
+  .lv-tight .dd{background:var(--lemon);}
+  .lv-short .dd{background:#ff9d8c;}
+  /* 연필 — 전체 길이가 마감까지 빈 시간. 남은 일만큼 깎여 나가고(.cut) 남은 연필(.pen)이 여유다 */
+  .cc .pcl{display:flex; height:18px; margin-top:12px;}
+  .pcl .cut{flex:0 1 auto; min-width:0; background:repeating-linear-gradient(90deg, rgba(47,42,36,.55) 0 3px, transparent 3px 9px) 0 8px / 100% 2px no-repeat;}
+  .pcl .pen{flex:1 1 0; min-width:48px; padding:0 21px 0 24px;
+    background:var(--pl) left center / 24px 18px no-repeat, var(--pr) right center / 21px 18px no-repeat, var(--pm) left center / 6px 18px repeat-x;
+    background-origin:border-box, border-box, content-box; background-clip:border-box, border-box, content-box;}
+  .lv-short .pen{flex:0 0 24px; min-width:0; padding:0; background:var(--pl) left center / 24px 18px no-repeat;}   /* 심만 남은 몽당연필 */
+  .cc .lv{margin-top:8px; font-size:14px; font-weight:800;}
+  .lv-short .lv{color:#9c2313;}
+  .lv-done .lab b{text-decoration:line-through 2px;}
 
-  /* ---------- 연속 기록 · 걷기 장면 · 축하 ---------- */
-  .today > h4 .fire{font-size:12.5px; font-weight:900; background:var(--paper); border:2px solid var(--ink); padding:1px 7px;}
-  .today > h4 .fire.ember{background:var(--cream); color:var(--ink-soft);}
-  .today > h4 span.stamp{font-size:12px; font-weight:900; padding:1px 7px; border:2px solid var(--ink); background:var(--paper);}
-  .today > h4 .stamp.on{background:var(--coral, #ff7f8a);}
-  .today > h4 .fire em{font-style:normal; color:var(--coral-ink); margin-left:4px;}
-  .walk{display:block; width:100%; height:160px; margin-bottom:10px; image-rendering:pixelated;
-    border:var(--px) solid var(--ink); background:var(--sky-soft);}
-  .walk[hidden]{display:none;}
+  /* ---------- 게시판 — 한 주 계획 · 공부 잔디 ---------- */
+  .felt{padding:24px; border-top:var(--px) solid var(--ink); background:#8fb6c6;
+    background-image:radial-gradient(rgba(255,255,255,.22) 1px, transparent 1.4px), radial-gradient(rgba(30,70,90,.12) 1px, transparent 1.4px); background-size:9px 9px, 11px 11px; background-position:0 0, 4px 5px;}
+  .pin{position:relative; padding:18px; background:#fffdf7; border:var(--px) solid var(--ink); box-shadow:3px 3px 0 rgba(47,42,36,.25);}
+  .pin::before, .pin::after{content:''; position:absolute; top:-7px; width:14px; height:14px; background:var(--tack) center / 100% 100% no-repeat;}
+  .pin::before{left:14px;}
+  .pin::after{right:14px;}
+  .pin h3{margin-bottom:14px;}
+  #weekPin{margin-bottom:26px;}
+  .week{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); border:var(--px) solid var(--ink);}
+  .week .d{min-height:150px; padding-bottom:8px; border-right:var(--px) solid var(--ink);}
+  .week .d:last-child{border-right:0;}
+  .week h5{margin:0 0 6px; padding:7px 2px; text-align:center; font-size:15px; font-weight:900; background:#f4ecd8; border-bottom:var(--px) solid var(--ink);}
+  .week h5 small{display:block; font-size:12px; font-weight:700; color:var(--ink-soft);}
+  .week .now h5{background:var(--lemon);}
+  .week .fr{margin-bottom:6px; text-align:center; font-size:12px; font-weight:700; color:var(--ink-soft);}
+  .week .mt{height:6px; margin:0 8px 8px; border:1px solid var(--ink);}                /* 그날 빈 시간 가운데 쓰는 만큼 */
+  .week .mt i{display:block; height:100%; background:#ffcf4a;}
+  .week .chip{margin:5px 6px; padding:5px 6px; background:var(--c); border:var(--px) solid var(--ink); font-size:12px; line-height:1.35;}
+  .week .chip b{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; font-weight:800;}
+  .gr{display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:26px;}
+  .grass .gh{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+  .grass .gh b{flex:1; text-align:center; font-size:24px; font-weight:700;}
+  .gcal{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); border:solid var(--ink); border-width:var(--px) 0 0 var(--px);}
+  .gcal > *{border:solid var(--ink); border-width:0 var(--px) var(--px) 0;}
+  .gcal .wd{padding:5px 0; text-align:center; font-size:13px; font-weight:900; color:var(--ink-soft); background:#f4ecd8;}
+  .gcal .bl{background:#f7f1e2;}
+  .gcal .c{position:relative; aspect-ratio:1 / .92; padding:3px 5px; font-size:12px; font-weight:800; color:var(--ink-soft);}
+  .gcal .c.now{background:#fff0c2;}
+  .gcal .c.off{background:repeating-linear-gradient(45deg, #fffdf7 0 4px, rgba(47,42,36,.07) 4px 6px);}
+  /* 새싹에서 꽃까지 — 9×12 도트. 둘 다 볼 때는 왼쪽이 수아, 오른쪽이 연아 */
+  .pl{display:inline-block; flex:none; width:27px; height:36px; background-size:100% 100%;}
+  .gcal .pl{position:absolute; bottom:2px; left:50%; margin-left:-13.5px;}
+  .gcal .pl.a{left:27%;}
+  .gcal .pl.b{left:73%;}
+  .note{background:#fff3c4;}
+  .note .row{display:flex; align-items:flex-end; gap:10px; margin-bottom:10px; font-size:15px; font-weight:800;}
+  .note .row b{margin:0 2px; font-size:24px; line-height:1; font-weight:700;}
+  .note .leg{display:grid; gap:16px; margin-top:16px; padding-top:18px; border-top:2px dashed rgba(47,42,36,.35); font-size:14px; font-weight:700; color:#5a4f3a;}
+  .note .leg > span{display:flex; align-items:flex-end; gap:14px;}
+  .note .leg .pl{width:36px; height:48px;}
+  .note .leg small{font-size:inherit;}
+
+  @media (max-width:1000px){                             /* 칸이 좁아지면 연속 기록을 이름 아랫줄로 */
+    .two .hd{flex-wrap:wrap;}
+    .two .fire{order:3; flex-basis:100%;}
+    .two .fire em{display:inline; margin-left:6px;}
+    .gr{grid-template-columns:minmax(0,1fr) 220px;}
+  }
+  @media (max-width:760px){
+    .wall, .desk, .felt{padding-left:12px; padding-right:12px;}
+    .skirt{margin-left:-12px; margin-right:-12px;}
+    .win::before, .win::after{width:18px;}
+    .win .walk{width:calc(100% - 32px); margin:0 16px;}
+    .board{grid-template-columns:minmax(0,1fr); border-width:8px;}
+    .bd-date{writing-mode:horizontal-tb; order:-1; line-height:1; padding:14px 14px 12px; border-left:0; border-bottom:2px dashed var(--chalk-line);}
+    .bd-cols.two, .dk.two{grid-template-columns:minmax(0,1fr);}
+    .two .todo + .todo{border-left:0; border-top:2px dashed var(--chalk-line);}
+    .todo{padding:16px 14px 18px; min-height:0;}
+    .todo .hd{flex-wrap:wrap;}
+    .todo .fire{order:3; flex-basis:100%;}
+    .todo .fire em{display:inline; margin-left:6px;}
+    .todo li .go{flex-wrap:wrap; justify-content:flex-end; gap:5px;}
+    .todo li .go input{width:48px;}
+    .todo li .go .dot-btn{padding-left:9px; padding-right:9px;}
+    .dk.two{gap:30px;}
+    .dk.two::before{display:none;}
+    .sec .tools{margin-left:0;}
+    .cc{padding-left:26px; padding-right:12px;}
+    .cc .top{gap:10px;}
+    .cc .lab{padding-left:10px; padding-right:8px;}
+    .cc::before{width:14px;}
+    .pin{padding:16px 10px 14px;}
+    .gr{grid-template-columns:minmax(0,1fr); gap:24px;}
+    .gcal .c{aspect-ratio:1 / 1.25; padding:2px 3px;}
+    .gcal .pl{width:18px; height:24px; margin-left:-9px;}
+    .note .leg{grid-template-columns:repeat(4,1fr); gap:4px; font-size:12px; text-align:center;}
+    .note .leg > span{flex-direction:column; align-items:center; gap:5px;}
+    .note .leg .pl{width:27px; height:36px;}
+    .note .leg small{display:none;}
+    /* 한 주 계획 — 일곱 칸은 좁아서 할 일 이름이 안 보인다. 하루를 한 줄로 */
+    .week{grid-template-columns:minmax(0,1fr);}
+    .week .d{position:relative; min-height:54px; padding:1px 0 8px 58px; border-right:0; border-bottom:var(--px) solid var(--ink);}
+    .week .d:last-child{border-bottom:0;}
+    .week h5{position:absolute; left:0; top:0; bottom:0; width:58px; margin:0; padding:9px 2px; border-bottom:0; border-right:var(--px) solid var(--ink);}
+    .week .fr{margin:8px 10px 4px; text-align:left;}
+    .week .mt{margin:0 10px 6px;}
+    .week .chip{margin:3px 8px; font-size:13px;}
+    .week .chip b{display:inline;}
+  }
+
+  /* ---------- 축하 한 줄 ---------- */
   .cheer{position:fixed; left:50%; bottom:28px; z-index:130; transform:translateX(-50%);
     background:var(--lemon); border:var(--px) solid var(--ink); box-shadow:var(--px) var(--px) 0 var(--ink);
     padding:10px 18px; font-size:15px; font-weight:900; white-space:nowrap; animation:cheer 2.6s ease-out forwards;}
   .cheer[hidden]{display:none;}
   @keyframes cheer{0%{opacity:0; transform:translate(-50%,16px);} 12%,80%{opacity:1; transform:translate(-50%,0);} 100%{opacity:0; transform:translate(-50%,-8px);}}
   @media (prefers-reduced-motion:reduce){ .cheer{animation:none;} }
-
-  /* ---------- 이번 달 공부 잔디 ---------- */
-  .grass{padding:12px 14px 14px;}
-  .grass .gh{display:flex; align-items:center; gap:8px; margin:0 auto 10px; max-width:420px;}
-  .grass .gh b{font-size:14.5px; font-weight:900; flex:1; text-align:center;}
-  .gcal{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; max-width:420px; margin:0 auto;}
-  .gcal .wd{font-size:11px; font-weight:900; text-align:center; color:var(--ink-soft);}
-  .gcal .c{aspect-ratio:1; border:2px solid rgba(47,42,36,.25); background:var(--cream); position:relative;
-    font-size:10.5px; font-weight:800; color:var(--ink-soft); padding:1px 3px;}
-  .gcal .c.off{background:repeating-linear-gradient(45deg,var(--paper) 0 4px,rgba(47,42,36,.06) 4px 6px);}
-  /* 칸 색은 study.js 가 아이 색(수아 코랄·연아 민트)으로 칠한다. 둘 다면 칸을 대각선으로 반반 */
-  .gcal .c.now{border:3px solid var(--ink);}
-  .grass .gdot{display:inline-block; width:10px; height:10px; border:2px solid var(--ink); margin-right:3px; vertical-align:-1px;}
-  .grass .gsum{margin:10px 0 0; text-align:center; font-size:13px; font-weight:900;}
-  .grass .glegend{display:flex; gap:3px; align-items:center; justify-content:center; margin-top:6px; font-size:11px; color:var(--ink-soft);}
-  .grass .glegend i{width:12px; height:12px; border:2px solid rgba(47,42,36,.25); display:inline-block;}
-
-  /* 둘 다 — 두 아이를 나란히(좁으면 위아래) */
-  .both{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:10px;}
-  .both .bcol{min-width:0;}
-  .both .day-head{display:flex; align-items:center; gap:8px;}
-  .both .day-head .dot-btn{margin-left:auto;}
-  .both .cush{grid-template-columns:1fr;}
-  @media (max-width:760px){ .both{grid-template-columns:1fr;} }
-  .tools{display:flex; gap:9px; flex-wrap:wrap; margin-bottom:10px;}
 
   /* ---------- 창 ---------- */
   .sheet{position:fixed; inset:0; z-index:120; background:rgba(47,42,36,.55);
@@ -138,12 +249,6 @@
   .quick button{font-family:inherit; font-size:11.5px; font-weight:800; cursor:pointer;
     border:2px solid var(--ink); background:var(--cream); padding:4px 9px;}
   .quick button:hover{background:var(--lemon);}
-
-  @media (max-width:640px){
-    .week{grid-template-columns:repeat(7,minmax(0,1fr));}
-    .week .chip{font-size:10px; margin:2px; padding:2px;}
-    .week .chip span{display:none;}
-  }
 </style>
 </head>
 <body>
@@ -152,9 +257,8 @@
   <div class="wrap">
     <div class="section-head reveal">
       <h1>공부 계획</h1>
-      <p>숙제랑 문제집을 넣으면, 마감까지 남은 빈 시간에 알아서&nbsp;나눠&nbsp;줘요.</p>
+      <p>숙제랑 문제집을 넣으면, 마감까지 남은&nbsp;빈&nbsp;시간에 알아서&nbsp;나눠&nbsp;줘요.</p>
     </div>
-
 
     <div id="app" hidden>
       <div class="who-pick" id="whoPick">
@@ -163,24 +267,30 @@
         <button class="dot-btn small" data-who="yona" aria-pressed="false">연아</button>
       </div>
 
-      <canvas id="studyWalk" class="walk" width="640" height="160" role="img" aria-label="수아와 연아가 길을 걸으며 공부몹을 물리치는 장면. 「했어요」를 누르면 몹 하나를 물리쳐요." hidden></canvas>
-      <div class="both" id="both" hidden></div>
-      <div id="single">
-      <div class="box today" id="today"></div>
-
-      <h3 class="day-head">마감까지 여유</h3>
-      <div class="cush" id="cush"></div>
-
-
-      <h3 class="day-head">한 주 미리보기</h3>
-      <div class="box"><div class="week" id="week"></div></div>
-
-      </div>
-      <h3 class="day-head">이번 달 공부 잔디</h3>
-      <div class="box grass" id="grass"></div>
-      <div class="tools" id="tools">
-        <button class="dot-btn primary small" id="addBtn">＋ 할 일 넣기</button>
-        <button class="dot-btn small" id="winBtn">공부 시간 정하기</button>
+      <div class="room">
+        <div class="wall">
+          <div id="walkWin">
+            <div class="win"><canvas id="studyWalk" class="walk" width="640" height="160" role="img" aria-label="창밖에서 수아와 연아가 길을 걸으며 공부몹을 물리치는 장면. '했어요'를 누르면 몹 하나를 물리쳐요."></canvas></div>
+            <div class="sill"></div>
+          </div>
+          <section class="board" aria-label="오늘 할 것"><div class="bd-cols" id="bdCols"></div><div class="bd-date" id="bdDate"></div></section>
+          <div class="tray"></div>
+          <div class="skirt"></div>
+        </div>
+        <section class="desk">
+          <div class="sec">
+            <h3>마감까지 여유</h3><p>연필이 길게 남을수록 넉넉해요</p>
+            <div class="tools" id="tools">
+              <button class="dot-btn primary small" id="addBtn">＋ 할 일 넣기</button>
+              <button class="dot-btn small" id="winBtn">공부 시간 정하기</button>
+            </div>
+          </div>
+          <div class="dk" id="deskCols"></div>
+        </section>
+        <div class="felt">
+          <section class="pin" id="weekPin"><h3>한 주 계획</h3><div class="week" id="week"></div></section>
+          <div class="gr" id="grass"></div>
+        </div>
       </div>
       <p class="hint" id="hint"></p>
     </div>
@@ -249,6 +359,8 @@
 <script src="/pages/study-xp.js?v=1005b"></script>
 <!-- 걷기 장면(인생 퀘스트와 같은 것) — 못 받으면 study.js 가 캔버스를 숨긴다 -->
 <script src="/pages/hero-walk.js?v=1005b"></script>
-<script src="/pages/study.js?v=1010fix"></script>
+<!-- 교실의 도트 그림(분필 칸·연필·압정·새싹) -->
+<script src="/pages/study-art.js"></script>
+<script src="/pages/study.js?v=1226"></script>
 </body>
 </html>
