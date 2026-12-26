@@ -58,7 +58,7 @@ const vendor = {
   kakao: 'readonly',      // 카카오 지도 SDK
   exifr: 'readonly',      // event/compress.js 가 늦게 싣는다
   qrcode: 'readonly',     // portfolio 가 늦게 싣는다
-  KOREA_SIG: 'readonly',  // map/korea-sig.js — 첫 화면이 지도 자리에서 늦게 싣는다(map/build.py 가 굽는다)
+  KOREA_SIG: 'readonly',  // map/korea-sig.js — common.js 의 loadKoreaSig 가 늦게 싣는다(첫 화면·나들이 지도, map/build.py 가 굽는다)
   // pages/kid-art.js — 농장·전시실이 같이 쓰는 아이 그림. 캐시된 옛 farm.js 의 const 와 부딪히지 않게
   // IIFE 로 가두고 창 속성으로만 내놓아서 topLevelNames 로는 안 잡힌다(2026-09-15 마무리작업에서 no-undef 3건).
   KIDART: 'readonly',
@@ -78,13 +78,13 @@ const vendor = {
 //   · farm.js(손님도 받는 그림) ↔ farm-play.js(로그인해야 받는 놀이)
 //   · farm-rules.js(표와 셈) ↔ farm-rules-play.js(심기·거두기 같은 놀이 규칙)
 //   · index.js(첫 화면) ↔ run.js(화면 아래 달리기 게임)
-//   · outing-trips.js(나들이 기록) ↔ outing-places.js(장소·지도·탭) — 둘 다 처음부터 싣는다
+//   · outing-trips.js(나들이 기록) ↔ outing-map.js(그림 지도) ↔ outing-places.js(장소·카카오 지도·탭) — 셋 다 처음부터 싣는다
 const pairs = [
   { files: ['pages/farm.js', 'pages/farm-play.js'] },
   { files: ['farm-rules.js', 'farm-rules-play.js'] },
   { files: ['pages/index.js', 'pages/run.js'] },
-  // 「나들이」 한 쪽을 둘이 나눠 맡는다
-  { files: ['pages/outing-trips.js', 'pages/outing-places.js'] },
+  // 「나들이」 한 쪽을 셋이 나눠 맡는다
+  { files: ['pages/outing-trips.js', 'pages/outing-map.js', 'pages/outing-places.js'] },
   // 공부 계획 — 셈(study-plan)·경험치(study-xp, 둘 다 node 점검도 같이 씀)과 화면
   { files: ['pages/study-plan.js', 'pages/study-xp.js', 'pages/study.js'] },
   // 인생 퀘스트의 📚 지혜 — life.js 가 study-xp 의 studyEvents 를 쓴다(셈 두 파일을 앞에 싣는다)

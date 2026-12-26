@@ -3477,19 +3477,7 @@ belowFold(async () => {
 //
 // 자료에는 두 가지가 들어 있다. 그림 격자(칸 5 km)는 그리는 데만 쓰고, 좌표가 어느
 // 시·군인지는 경계선으로 가린다. 격자로 가리면 경계 근처가 옆 시·군으로 가서, 홍천
-// 여행이 춘천으로 칠해졌었다.
-const KOREA_SIG_V = '1';
-function loadKoreaSig(){
-  if (typeof KOREA_SIG !== 'undefined') return Promise.resolve(true);
-  return new Promise(res => {
-    const el = document.createElement('script');
-    el.src = '/map/korea-sig.js?v=' + KOREA_SIG_V;
-    el.onload = () => res(typeof KOREA_SIG !== 'undefined');
-    el.onerror = () => res(false);
-    document.head.appendChild(el);
-  });
-}
-
+// 여행이 춘천으로 칠해졌었다. 받고 푸는 함수(loadKoreaSig·koreaSigShapes·koreaSigAt)는 common.js 에 있다 — 나들이 지도와 같이 쓴다.
 // 격자를 풀어 칸마다 시·군 번호(1부터, 바다는 0)를 담는다. 한 칸 = 글자 둘(번호, 길이).
 function koreaSigGrid(K){
   const g = new Uint8Array(K.cols * K.rows);
@@ -3499,68 +3487,6 @@ function koreaSigGrid(K){
     g.fill(v, at, at + n); at += n;
   }
   return g;
-}
-
-// 경계선을 풀어 시·군마다 선분 목록과 상자를 만든다. 선은 구글 폴리라인 부호다.
-function koreaSigShapes(K){
-  const arcs = K.arcs.map(str => {
-    const pts = []; let i = 0, x = 0, y = 0;
-    const next = () => {
-      let r = 0, sh = 0, b;
-      do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
-      return (r & 1) ? ~(r >> 1) : (r >> 1);
-    };
-    while (i < str.length) { x += next(); y += next(); pts.push(x * K.quant, y * K.quant); }
-    return pts;                                          // [경도, 위도, 경도, 위도 …]
-  });
-  return K.units.map(list => {
-    let x0 = 999, y0 = 999, x1 = -999, y1 = -999;
-    list.forEach(a => {
-      const p = arcs[a];
-      for (let j = 0; j < p.length; j += 2) {
-        if (p[j] < x0) x0 = p[j]; if (p[j] > x1) x1 = p[j];
-        if (p[j + 1] < y0) y0 = p[j + 1]; if (p[j + 1] > y1) y1 = p[j + 1];
-      }
-    });
-    return { arcs: list.map(a => arcs[a]), box: [x0, y0, x1, y1] };
-  });
-}
-
-// 위경도 한 점 → 시·군 번호(1부터), 모르면 0.
-// 선을 오른쪽으로 긋는 반직선이 몇 번 건너는지 홀짝으로 본다. 한 시·군 안의 구 사이
-// 선은 자료를 만들 때 이미 지웠다. 어느 선 안에도 안 드는 점(해변, 자료에서 뺀 작은 섬)은
-// 8 km 안에서 가장 가까운 선의 시·군으로 붙인다 — 함덕 해변 일정이 그렇게 제주시가 된다.
-function koreaSigAt(K, shapes, lat, lng){
-  if (!(lat > 0) || !(lng > 0)) return 0;
-  for (let u = 0; u < shapes.length; u++) {
-    const b = shapes[u].box;
-    if (lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3]) continue;
-    let inside = false;
-    shapes[u].arcs.forEach(p => {
-      for (let j = 0; j + 3 < p.length; j += 2) {
-        const ya = p[j + 1], yb = p[j + 3];
-        if ((ya > lat) !== (yb > lat) &&
-            lng < (p[j + 2] - p[j]) * (lat - ya) / (yb - ya) + p[j]) inside = !inside;
-      }
-    });
-    if (inside) return u + 1;
-  }
-  const m = K.nearKm / 111, kx = K.kx;
-  let best = 0, bestD = m;
-  for (let u = 0; u < shapes.length; u++) {
-    const b = shapes[u].box;
-    if (lng < b[0] - m / kx || lng > b[2] + m / kx || lat < b[1] - m || lat > b[3] + m) continue;
-    shapes[u].arcs.forEach(p => {
-      for (let j = 0; j + 3 < p.length; j += 2) {
-        const ax = p[j] * kx, ay = p[j + 1], dx = p[j + 2] * kx - ax, dy = p[j + 3] - ay;
-        const px = lng * kx;
-        const t = (dx || dy) ? Math.max(0, Math.min(1, ((px - ax) * dx + (lat - ay) * dy) / (dx * dx + dy * dy))) : 0;
-        const d = Math.hypot(px - ax - t * dx, lat - ay - t * dy);
-        if (d < bestD) { bestD = d; best = u + 1; }
-      }
-    });
-  }
-  return best;
 }
 
 belowFold(async () => {

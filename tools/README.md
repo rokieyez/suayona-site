@@ -113,9 +113,9 @@ launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.suayona.backup.plist   #
 그 사본에 돌리세요 — 작업 폴더에 바로 돌리면 HTML 이 고쳐집니다. 가리키는 파일이 없으면 실패합니다.
 
 **자동으로 못 붙는 곳** — JS 안에서 주소를 만들어 부르는 것은 직접 꼬리표를 올려야 합니다:
-`pages/farm.js` 의 `PLAY_V`(farm-rules-play.js·pages/farm-play.js), `pages/index.js` 의 kid-art.js(`?v=0929c`)·map/korea-sig.js(`KOREA_SIG_V`),
+`pages/farm.js` 의 `PLAY_V`(farm-rules-play.js·pages/farm-play.js), `pages/index.js` 의 kid-art.js(`?v=0929c`),
 `pages/honors.js` 의 honors-ocr.js(`?v=2`), `pages/farm-hd-life.js` 의 beasts.webp, `pages/farm-hd.js`·`pages/hero-walk.js` 의 hero 그림,
-`pages/friends.js` 의 친구 그림, `common.js` 의 `PIXEL_V`(늦게 부르는 pixel.js — pixel.js 를 고치면 올린다).
+`pages/friends.js` 의 친구 그림, `common.js` 의 `KOREA_SIG_V`(map/korea-sig.js)·`PIXEL_V`(늦게 부르는 pixel.js — pixel.js 를 고치면 올린다).
 아이콘 글꼴(`fonts/SuayonaIcon.woff`)의 꼬리표는 `fonts/build-icons.py` 가 dot.css 에 알아서 새로 적습니다.
 
 ## 이 폴더는 홈페이지가 아닙니다

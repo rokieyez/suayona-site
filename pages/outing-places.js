@@ -1,11 +1,12 @@
 // 「나들이」(event/index.html)의 뒤쪽 짝 — 장소(가본 곳·가보고 싶은 곳), 지도, 탭, 첫 실행.
 // 2026-09-18 이벤트 목록과 가볼 곳을 한 쪽으로 합치면서 wish-index.js 에서 이름을 바꿨다.
-// 싣는 순서 — supabase → compress → pixel → common → outing-trips.js → 이 파일.
+// 싣는 순서 — supabase → compress → pixel → common → outing-trips.js → outing-map.js(그림 지도) → 이 파일.
 //
 // 한 곳의 일생을 한 줄에 담는다: 가고 싶다(want) → 다녀옴(done).
 // 다녀온 뒤에만 별과 한마디가 붙는다. 읽기는 누구나, 쓰기는 부모만 (표의 RLS 와 같은 선).
 //
-// 지도는 한 장이다. 나들이 기록은 사진 핀, 장소는 글자 핀으로 같이 얹는다.
+// 지도는 두 벌이다. 처음에는 그림 지도(outing-map.js 의 PAPER)가 펴지고, 「진짜 지도로 보기」를 누르면
+// 그때 카카오 지도를 불러 같은 자리에 바꿔 놓는다(realMap). 카카오에는 나들이 기록이 사진 핀, 장소가 글자 핀이다.
 
 buildChrome('event');
 buildBackdrop('event');   // 배경 픽셀 겹 (common.js)
@@ -57,8 +58,9 @@ function setTab(v, keepHash){
   syncTabs();
   renderEvents();
   render();
+  PAPER.home();                 // 탭이 바뀌면 그림 지도는 전국으로 돌아간다
   redrawPins();
-  if (map) summary();
+  summary();
 }
 window.addEventListener('hashchange', () => { const t = tabFromHash(); if (t !== tab) setTab(t, true); });
 
@@ -81,7 +83,8 @@ let openId = null, editId = null;
 // 사진과 카드가 함께 늘어 첫 그림이 무거워진다. 나머지는 눌러서 마저 부른다.
 const PAGE = 30;
 let shownCount = PAGE;
-let map = null, mapDrawn = false;
+let map = null, mapDrawn = false;   // map 은 카카오 지도(단추를 눌러야 생긴다), mapDrawn 은 그림 지도를 폈는가
+let realMap = false;                // 지금 카카오 지도를 보고 있는가
 const pinEls = {};
 // 지금 고른 곳. 지도는 움직일 때마다 핀을 새로 만들므로, 어느 것을 골랐는지
 // 여기에 적어 두지 않으면 확대하는 순간 표시가 사라진다.
@@ -451,6 +454,14 @@ function editHTML(p){
 }
 
 // ---------- 카드 ----------
+// 다녀온 날 도장. 안 간 곳은 끊긴 테만 있는 빈 자리 — 다녀오면 채워진다.
+// 도장 테 그림 셋(r0~r2)은 잉크가 빠진 자리가 다르다. 곳마다 늘 같은 것을 쓴다.
+function stampHTML(p){
+  if (p.status !== 'done') return '<span class="st want"><i>' + iconOf(p) + '</i><span>가 볼 곳</span></span>';
+  const d = isoToDateKey(p.visited_on || ''), cat = escapeHTML(p.category || '');
+  return '<span class="st r' + (p.id % 3) + ' st-' + cat + '" role="img" aria-label="' + (d ? dateText(p.visited_on) + ' ' : '') + '다녀옴, ' + cat + '">' +
+    (d ? '<span>' + d[0] + '</span><b>' + (d[1] + 1) + '.' + d[2] + '</b>' : '<span>다녀옴</span>') + '<span>' + cat + '</span></span>';
+}
 function cardHTML(p){
   const sc = score(p);
   const links = (p.links || []).filter(Boolean).map(u => {
@@ -483,17 +494,13 @@ function cardHTML(p){
       '<div class="wcard-thumb">' + thumbHTML(p) + '</div>' +
       '<div class="wcard-body">' +
         '<p class="wcard-name">' + escapeHTML(p.name) + '</p>' +
-        '<div class="wcard-meta">' +
-          (p.category ? '<span class="tag cat-' + escapeHTML(p.category) + '">' + escapeHTML(p.category) + '</span>' : '') +
-          '<span class="state ' + p.status + '">' + stateLabel(p.status) + '</span>' +
-          (p.status !== 'done' && p.hope ? '<span class="hope">가고 싶은 정도 ' + starText(p.hope, 3) + '</span>' : '') +
-          (p.again === true ? '<span class="again">또 가고 싶다</span>' : '') +
-        '</div>' +
         (sc ? '<div class="score"><span class="stars">' + starText(sc, 5) + '</span>' +
               '<span class="num">' + sc + '점</span></div>' : '') +
-        '<div class="wcard-meta" style="margin-top:4px;">' +
-          escapeHTML(p.visited_on ? dateText(p.visited_on) + ' 다녀옴' : (p.season || '')) + '</div>' +
-      '</div>' +
+        (p.status !== 'done' && p.hope ? '<div class="wcard-meta"><span class="hope">가고 싶은 정도 ' + starText(p.hope, 3) + '</span></div>' : '') +
+        (p.again === true ? '<div class="wcard-meta"><span class="again">또 가고 싶다</span></div>' : '') +
+        (p.status !== 'done' && p.season && p.season !== '아무때나'
+          ? '<div class="wcard-meta">' + escapeHTML(p.season) + '에 가면 좋아요</div>' : '') +
+      '</div>' + stampHTML(p) +
     '</div>' +
     '<div class="wcard-more">' +
       (p.id === editId ? editHTML(p) : '') +
@@ -693,6 +700,8 @@ function focusTrip(t){
     '<span class="sub">' + escapeHTML(t.label || t.ev.dateRangeText) +
     (n && tab === 'all' ? ' · 지도를 당기면 장소 ' + n + '곳' : '') + '</span>';
   $('#stripLink').href = t.ev.href;
+  $('#stripLink').textContent = '나들이 기록 보기';
+  $('#stripLink').onclick = null;
   $('#stripLink').hidden = false;
 }
 
@@ -712,7 +721,9 @@ function drawTripPins(){
   });
 }
 
-function redrawPins(){
+// 자료가 바뀌면 부른다. 두 지도 가운데 지금 보이는 쪽만 다시 그린다 — 다른 쪽은 바꿔 볼 때 그린다.
+function redrawPins(){ if (realMap) redrawKakao(); else PAPER.refresh(); }
+function redrawKakao(){
   if (!map) return;
   overlays.forEach(o => o.setMap(null));
   overlays = [];
@@ -771,17 +782,19 @@ function redrawPins(){
 // 지도를 그 자리로 데려간다. 옮기고 나면 지도가 멈추면서(idle) 핀을 다시 그리는데,
 // focusedId 를 먼저 적어 두었으므로 새로 그려진 핀에도 고른 표시가 남는다.
 function focusOnMap(p){
+  if (!realMap) { PAPER.focus(p); return; }
   if (!map || !Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return;
   // 순서가 중요하다. 중심을 먼저 옮기고 확대하면 핀이 가운데에서 54px 벗어났고,
   // animate 를 붙이면 애니메이션이 끝나기 전에 중심을 덮어써 아예 왼쪽 끝으로 갔다.
   // 확대를 끝낸 뒤 중심을 옮기면 재 보니 어긋남이 0px 이다.
   map.setLevel(FOCUS_LEVEL);
   map.setCenter(new kakao.maps.LatLng(p.lat, p.lng));
-  redrawPins();
+  redrawKakao();
 }
 
 function focusPin(p){
   focusedId = p.id; focusedTrip = null;
+  if (!realMap) { PAPER.point(p); return; }
   $('#stripLink').hidden = true;
   Object.values(tripEls).forEach(el => el.classList.remove('on'));
   Object.values(pinEls).forEach(el => el.classList.remove('on'));
@@ -793,6 +806,8 @@ function focusPin(p){
 }
 
 function summary(){
+  focusedId = null; focusedTrip = null;
+  if (!realMap) { PAPER.tell(); return; }
   const want = PLACES.filter(p => p.status !== 'done').length;
   const done = PLACES.filter(p => p.status === 'done');
   const scored = done.map(score).filter(Boolean);
@@ -803,19 +818,19 @@ function summary(){
       (tab !== 'want' ? '가본 곳 ' + done.length + '군데' : '') +
       (tab === 'all' ? ' · ' : '') +
       (tab !== 'done' ? '가보고 싶은 곳 ' + want + '군데' : '') +
-      (평균 && tab !== 'want' ? ' · 별 평균 ' + 평균 : '') + ' · 핀을 눌러보세요';
+      (평균 && tab !== 'want' ? ' · 별\u00a0평균\u00a0' + 평균 : '') + ' · 핀을 눌러보세요';
   $('#stripText').innerHTML = '🧺 나들이<span class="sub">' + 글 + '</span>';
   $('#stripLink').hidden = true;
-  focusedId = null; focusedTrip = null;
   Object.values(pinEls).forEach(el => el.classList.remove('on'));
   Object.values(tripEls).forEach(el => el.classList.remove('on'));
 }
 
 // 핀이 다 들어오게 맞춘다. 카카오는 레벨 14 보다 물러날 수 없어, 그래도 안 들어오면
 // 한가운데에 놓는 쪽으로 물러선다 (이벤트 목록과 같은 규칙).
-function mapFit(){
+function mapFit(only){
   // 나들이 사진 핀까지 함께 담는다. 핀 반지름이 22px 이라 여백도 그만큼이다.
-  const spots = withCoords().concat(TRIP_PINS.map(t => ({ lat: t.lat, lng: t.lng })));
+  // only 를 주면 그곳들만 — 그림 지도에서 펴 둔 고장을 그대로 이어서 보여 줄 때.
+  const spots = only || withCoords().concat(TRIP_PINS.map(t => ({ lat: t.lat, lng: t.lng })));
   if (!map || !spots.length) return;
   if (spots.length === 1) {
     map.setCenter(new kakao.maps.LatLng(spots[0].lat, spots[0].lng));
@@ -837,32 +852,52 @@ function mapFit(){
    네모를 손으로 그리게 하려면 카카오 drawing 라이브러리를 더 받아야 한다. 지도를
    옮기고 당기는 것만으로 같은 일이 되므로, 지금 보이는 자리를 그대로 범위로 쓴다. */
 function inViewNow(p){
-  if (!map) return true;
+  if (!realMap) return PAPER.holds(p);
   if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return false;
   return map.getBounds().contain(new kakao.maps.LatLng(p.lat, p.lng));
 }
 
 function syncMapTools(){
-  const box = $('#mapTools');
-  if (!box) return;
-  box.hidden = !map || tab === 'trips';
+  $('#mapTools').hidden = !mapDrawn;
+  const real = $('#realMapBtn');
+  real.textContent = realMap ? '🗺️ 그림 지도로 보기' : '📍 진짜 지도로 보기';
+  // 그림 지도가 전국을 펴고 있을 때는 모두 보이니 거를 것이 없다
   const btn = $('#inViewBtn');
+  btn.hidden = tab === 'trips' || (!realMap && !PAPER.zoomed());
   btn.classList.toggle('on', fInView);
-  $('#mapToolsHint').textContent = fInView
-    ? '지도를 옮기면 목록도 따라 바뀝니다'
-    : '';
+  btn.setAttribute('aria-pressed', fInView ? 'true' : 'false');
+  $('#mapToolsHint').textContent = fInView ? '지도를 옮기면 목록도 따라 바뀝니다' : '';
 }
-
+// 그림 지도를 펴거나 접을 때마다 outing-map.js 가 부른다
+function mapMoved(){
+  const was = fInView;
+  if (!realMap && !PAPER.zoomed()) fInView = false;
+  syncMapTools();
+  if (was) render();
+}
+// 지도에서 고른 곳의 카드로 내려간다. 거르개에 걸려 안 보일 수 있으니 풀고 나서 편다
+function showCard(p){
+  if (tab === 'trips' || (fState !== 'all' && (fState === 'done') !== (p.status === 'done'))) setTab('all');
+  fCat = '전체'; openId = p.id; editId = null;
+  render();
+  const card = document.querySelector('[data-card="' + p.id + '"]');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 async function drawMap(){
   if (mapDrawn) return;
   if (!withCoords().length && !TRIP_PINS.length) return;
-  // 여기서 실패하면(서비스가 꺼져 있거나 도메인이 안 맞으면) 조용히 접는다.
-  // 지도 하나 때문에 목록이 안 보이면 안 되므로.
-  try { await loadKakaoMaps(); } catch (e) { console.warn('지도를 건너뜁니다:', e.message); return; }
-
   mapDrawn = true;
-  $('#mapBand').hidden = false;
+  // 땅 자료를 못 받으면 조용히 접는다. 지도 하나 때문에 목록이 안 보이면 안 되므로.
+  if (await PAPER.start()) { syncMapTools(); return; }
+  mapDrawn = false;
+  console.warn('지도 자료를 못 받아 지도를 건너뜁니다');
+}
+
+/* ---------- 진짜 지도 ----------
+   골목까지 당겨 보거나 길을 찾는 일은 그림 지도로 안 된다. 누를 때 처음 부른다 —
+   안 누르는 사람은 카카오 SDK 를 받지 않는다. */
+function drawKakao(){
   map = new kakao.maps.Map($('#outMap'), {
     center: new kakao.maps.LatLng(36.5, 127.9), level: 13, scrollwheel: false,
   });
@@ -871,8 +906,8 @@ async function drawMap(){
   mapFit();
 
   // 자리가 정해진 뒤에 그려야 화면 좌표가 맞는다. 그 뒤로는 지도가 멈출 때마다.
-  redrawPins();
-  kakao.maps.event.addListener(map, 'idle', redrawPins);
+  redrawKakao();
+  kakao.maps.event.addListener(map, 'idle', redrawKakao);
 
   const zbox = $('#zoomCtl'), zin = $('#zoomIn'), zout = $('#zoomOut');
   function sync(){ const lv = map.getLevel(); zin.disabled = lv <= 1; zout.disabled = lv >= 14; }
@@ -881,12 +916,37 @@ async function drawMap(){
   kakao.maps.event.addListener(map, 'zoom_changed', sync);
   kakao.maps.event.addListener(map, 'click', summary);
   zbox.hidden = false; sync();
-  summary();
 
   // 지도를 옮기면, 「보이는 곳만」이 켜져 있을 때 목록도 따라 바뀐다
-  kakao.maps.event.addListener(map, 'idle', () => { if (fInView) render(); });
-  syncMapTools();
+  kakao.maps.event.addListener(map, 'idle', () => { if (fInView && realMap) render(); });
 }
+
+$('#realMapBtn').addEventListener('click', async () => {
+  const btn = $('#realMapBtn');
+  if (!realMap) {
+    btn.disabled = true; btn.textContent = '지도를 부르는 중…';
+    let failed = null;
+    try { await loadKakaoMaps(); } catch (e) { failed = e; }
+    btn.disabled = false;
+    if (failed) {
+      console.warn('카카오 지도:', failed.message);
+      syncMapTools();
+      $('#mapToolsHint').textContent = '지도를 불러오지 못했어요 — 새로 고친 뒤 다시 눌러 주세요';
+      return;
+    }
+  }
+  realMap = !realMap;
+  $('#outMap').style.height = PAPER.height() + 'px';      // 바꿔 볼 때 아래 목록이 출렁이지 않게 같은 키로
+  $('#sheet').hidden = realMap; $('#outMap').hidden = !realMap; $('#zoomCtl').hidden = !realMap;
+  if (realMap) {
+    if (map) map.relayout(); else drawKakao();
+    mapFit(PAPER.spots());
+  }
+  redrawPins();
+  if (realMap || !focusedId) summary();
+  syncMapTools();
+  if (fInView) render();
+});
 
 $('#inViewBtn').addEventListener('click', () => {
   fInView = !fInView;
@@ -1212,7 +1272,7 @@ $('#addBtn').addEventListener('click', async () => {
   // 좌표가 있는 첫 곳이면 이제야 지도를 그릴 수 있다. 이미 그렸으면 핀만 다시 얹는다
   // (예전에는 쪽을 통째로 새로고침했다 — 스크롤과 거르개가 다 날아갔다).
   if (!mapDrawn) drawMap();
-  else if (data.lat) { mapFit(); redrawPins(); }
+  else if (data.lat) { if (realMap) mapFit(); redrawPins(); }
 });
 
 // ---------- 목록은 누구나, 만들기·넣기·고치기·별점은 부모만 ----------
@@ -1226,11 +1286,11 @@ async function paintForRole(){
   syncToolBox();
   $('#headNote').textContent = isAdmin
     ? '다녀온 나들이를 남기고, 가보고 싶은 곳을 적어 둬요'
-    : '다녀온 나들이와 가보고 싶은 곳을 한 지도에 모았어요';
+    : '다녀온 나들이와 가보고 싶은 곳을 한\u00a0지도에\u00a0모았어요';
   await renderEvents(true);
   render();
   if (!mapDrawn) await drawMap();
-  else { redrawPins(); summary(); }
+  else { redrawPins(); if (!focusedId) summary(); }
 }
 
 $('#goNewTrip').addEventListener('click', () => {

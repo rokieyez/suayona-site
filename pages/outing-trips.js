@@ -1,8 +1,8 @@
 // 「나들이」(event/index.html)의 앞쪽 짝 — 나들이 기록(이벤트) 목록과 만들기·지우기.
 // 2026-09-18 이벤트 목록과 가볼 곳을 한 쪽으로 합치면서 event-index.js 에서 이름을 바꿨다.
 // 파일 이름을 바꾼 까닭: 새 HTML 이 캐시에 남은 옛 스크립트와 섞여 돌지 않게 하려고.
-// 싣는 순서 — supabase → compress → pixel → common → 이 파일 → outing-places.js.
-// 머리말·배경·지도·탭·첫 실행은 전부 뒤쪽 짝(outing-places.js)이 맡는다. 여기서는
+// 싣는 순서 — supabase → compress → pixel → common → 이 파일 → outing-map.js(그림 지도) → outing-places.js.
+// 머리말·배경·카카오 지도·탭·첫 실행은 전부 뒤쪽 짝(outing-places.js)이 맡는다. 여기서는
 // 함수만 내놓고 스스로 돌지 않는다.
 
 /* =========================================================================
@@ -65,38 +65,48 @@ document.addEventListener('error', (e) => {
     im.parentNode.textContent = im.dataset.icon || '🗓️';
 }, true);
 
+// 나들이마다 색 하나 — 지도에 붙인 테이프와 승차권의 띠가 같은 색이라 서로 찾을 수 있다.
+// 다녀온 차례로 돌려 쓰므로 새 나들이가 생겨도 앞의 색은 안 바뀐다.
+const TRIP_COLORS = ['#ffd979', '#ff9aa2', '#7fd0bd', '#8ec9ee', '#c5b3ee', '#f7b27a'];
+function tripColor(slug){
+  const i = (TRIPS_CACHE || []).slice().sort((a, b) => new Date(...a.startDate) - new Date(...b.startDate)).findIndex(e => e.slug === slug);
+  return TRIP_COLORS[Math.max(0, i) % TRIP_COLORS.length];
+}
+
+// 나들이 카드는 승차권 한 장이다. 왼쪽 띠·표지·이름과 날짜, 뜯는 자리 너머에 다닌 곳 수.
+// 다녀온 표에는 검표 구멍이 뚫린다 — 「종료」 딱지와 흐린 색을 그것이 대신한다.
 function tripCardHTML(ev, status){
   // 이름·기간은 부모가 적는 값이지만 「<」 하나로 손님 쪽 카드가 깨지므로 글자로만 넣는다.
   const slugAttr = escapeHTML(ev.slug);
-  const badgeText = status === 'ongoing' ? '진행중' : status === 'upcoming' ? '예정' : '종료';
-  const adminBtns = (isAdmin && ev.isRegistry)
+  const admin = isAdmin && ev.isRegistry;
+  const adminBtns = admin
     ? '<button class="card-lock" data-slug="' + slugAttr + '" title="' +
         (ev.isPublic ? '공개 상태 — 눌러서 비공개로' : '비공개 상태 — 눌러서 공개로') + '">' +
         (ev.isPublic ? '🌏' : '🔒') + '</button>' +
       '<button class="card-del" data-slug="' + slugAttr + '" title="나들이 삭제">🗑</button>'
     : '';
-  const privateTag = (isAdmin && ev.isRegistry && !ev.isPublic)
-    ? '<span class="badge private">🔒 비공개</span>' : '';
+  const privateTag = (admin && !ev.isPublic) ? '<span class="badge private">🔒 비공개</span>' : '';
   // 사진만 골라 만든 뒤 아직 이름을 안 지은 이벤트
-  const needsName = isAdmin && ev.isRegistry
-    && ev.orgName === QUICK_ORG && ev.eventName === QUICK_EVENT;
+  const needsName = admin && ev.orgName === QUICK_ORG && ev.eventName === QUICK_EVENT;
   const todo = needsName
     ? '<a class="card-todo" href="/event/e/admin.html?slug=' + encodeURIComponent(ev.slug) + '">✏️ 이름을 지어주세요</a>'
     : '';
   // 이 나들이에 이어 둔 장소가 몇 곳인지 (장소 쪽 표에서 센다)
   const linked = PLACES.filter(p => p.event_id === ev.slug).length;
+  const day = d => '<span>' + (d[1] + 1) + '.' + d[2] + ' <em>' + WEEKDAY[new Date(...d).getDay()] + '</em></span>';
+  const oneDay = String(ev.startDate) === String(ev.endDate);
+  const stamp = status === 'done' ? '<span class="tk-hole" role="img" aria-label="다녀온 나들이"></span>'
+    : '<span>' + (status === 'ongoing' ? '여행 중' : '곧 가요') + '</span>';
   // 지금 열려 있는 이벤트는 테두리를 코랄로 둘러 한눈에 갈라 보이게 한다
   return '<div class="card' + (status === 'ongoing' ? ' is-now' : '') +
-    (ev.isPublic === false ? ' is-private' : '') + (adminBtns ? ' has-admin' : '') + '" data-slug="' + slugAttr + '">' +
+    (ev.isPublic === false ? ' is-private' : '') + (adminBtns ? ' has-admin' : '') + '" data-slug="' + slugAttr + '" style="--c:' + tripColor(ev.slug) + '">' +
     '<a class="card-link" href="' + escapeHTML(ev.href) + '">' +
-    '<span class="card-cover">' + coverHTML(ev) + '</span>' +
-    '<div class="card-text">' +
-    '<div class="card-top"><span class="card-name">' + escapeHTML(ev.orgName) + ' · ' + escapeHTML(ev.eventName) + '</span>' +
-    '<span class="badge-group">' + privateTag +
-    '<span class="badge ' + status + '">' + badgeText + '</span></span></div>' +
-    '<div class="card-sub">' + escapeHTML(ev.dateRangeText) +
-      (linked ? ' · 📍\u00a0장소\u00a0' + linked + '곳' : '') + '</div></div></a>' +
-    todo + adminBtns + '</div>';
+      '<span class="tk-band"></span><span class="card-cover">' + coverHTML(ev) + '</span>' +
+      '<span class="tk-main"><span class="tk-org">' + ev.startDate[0] + '년 ' + escapeHTML(ev.orgName) + '</span>' +
+        '<strong class="tk-name">' + escapeHTML(ev.eventName) + '</strong>' + privateTag +
+        '<span class="tk-when">' + day(ev.startDate) + (oneDay ? '' : '<i></i>' + day(ev.endDate)) + '</span></span>' +
+      '<span class="tk-tail">' + stamp + (linked ? '<span class="tk-n"><b>' + linked + '</b>곳</span>' : '') + '</span>' +
+    '</a>' + todo + adminBtns + '</div>';
 }
 
 async function fetchRegistryEvents(){
