@@ -189,6 +189,7 @@ function render(){
   $('#empty').style.display = shown.length ? 'none' : 'block';
   $('#empty').textContent = mineView() ? '아직 내가 쓴 일기가 없어요' : '아직 쓴 일기가 없어요';
   syncFilter();
+  if (window.DIARY_BOOK) DIARY_BOOK.sync();           // '일기책 만들기' 단추(diary-book.js)
 
   shown.slice(0, shownCount).forEach(p => {
     const el = document.createElement('article');

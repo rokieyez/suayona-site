@@ -329,11 +329,43 @@ function syncHeaderHeight(header){
 }
 
 // 지금 철과 때를 <html> 에 달아 둔다 — 바탕색과 카드 위 눈·꽃잎이 이것을 따른다(style.css '계절과 시간').
-// 눈이 쌓일 일이 없는 쪽: 첫화면(카드가 땅속에 있다), 실내인 두 전시실과 시간표 알림판과 공부 계획 교실.
-const INDOOR = ['home', 'portfolio', 'honors', 'time', 'study'];
+// 눈이 쌓일 일이 없는 쪽: 첫화면(카드가 땅속에 있다), 실내인 두 전시실과 시간표 알림판과 공부 계획 교실과 오락실.
+const INDOOR = ['home', 'portfolio', 'honors', 'time', 'study', 'games'];
 function dressPage(){
   const d = document.documentElement.dataset;
-  d.season = seasonNow(); d.phase = phaseNow();
+  d.season = d.snow !== undefined ? 'winter' : seasonNow(); d.phase = phaseNow();     // 눈 온 날은 11월이나 3월이어도 겨울 차림
+}
+// ---------- 진짜 눈 온 날 ----------
+// 서울에 지난 24시간 동안 눈이 0.5cm 넘게 왔는가. 밤새 온 눈도 아침에 쌓여 있어야 하니 지금 날씨가 아니라 하루치를 더한다.
+// 11월~3월에만, 한 시간에 한 번만 묻는다. 좌표는 board.js·index.js 와 같은 구 단위 값. ?weather=snow 면 묻지 않고 눈 온 날로 본다.
+let snowAsked = null;
+function snowDay(){
+  if (snowAsked) return snowAsked;
+  const forced = new URLSearchParams(location.search).get('weather');
+  if (forced) return (snowAsked = Promise.resolve(forced === 'snow'));
+  if ((new Date().getMonth() + 2) % 12 > 4) return (snowAsked = Promise.resolve(false));      // 11월 → 0, 3월 → 4
+  let had = null;
+  try { had = JSON.parse(localStorage.getItem('sy.snowday')); } catch (e) { /* 저장이 막힌 브라우저 — 매번 묻는다 */ }
+  if (had && Date.now() - had.at < 3600000) return (snowAsked = Promise.resolve(!!had.on));
+  return (snowAsked = fetch('https://api.open-meteo.com/v1/forecast?latitude=37.53&longitude=127.08&hourly=snowfall&past_days=1&forecast_days=1&timezone=Asia%2FSeoul')
+    .then(r => r.json()).then(j => {
+      const h = j.hourly || {}, now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 13), at = (h.time || []).findIndex(t => t.slice(0, 13) === now);
+      if (at < 0) return false;
+      const on = h.snowfall.slice(Math.max(0, at - 23), at + 1).reduce((a, v) => a + (v || 0), 0) >= .5;
+      try { localStorage.setItem('sy.snowday', JSON.stringify({ at: Date.now(), on })); } catch (e) { /* 위와 같다 */ }
+      return on;
+    }).catch(() => false));                                               // 날씨는 덤이다 — 못 받으면 보통 겨울
+}
+
+// 홈으로 돌아갈 때 어느 쪽에서 나왔는지 적어 둔다 — 첫화면이 그 집 문 앞에서 시작한다(pages/index.js '문으로 나오기').
+// 이 탭에서만, 첫화면이 읽으면 지운다. 새 탭으로 열거나 움직임 줄이기면 안 적는다.
+const HAS_DOOR = ['portfolio', 'event', 'honors', 'quest', 'farm', 'draw', 'friends', 'games', 'run', 'mine', 'andere'];   // 마을에 제 집이 있는 쪽(village.js 의 labels)
+function leaveByDoor(e){
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.origin !== location.origin || a.pathname !== '/' || a.hash || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!HAS_DOOR.includes(location.pathname.split('/')[1].replace(/\.html$/, ''))) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try { sessionStorage.setItem('sy.from', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (err) { /* 저장이 막힌 브라우저 — 그냥 첫화면으로 간다 */ }
 }
 
 function buildChrome(activeKey){
@@ -341,6 +373,7 @@ function buildChrome(activeKey){
   if (INDOOR.includes(activeKey)) document.documentElement.dataset.indoor = '';
   dressPage();
   setInterval(dressPage, 300000);                  // 켜 둔 채 저녁이 되어도 물든다
+  snowDay().then(on => { if (on) { document.documentElement.dataset.snow = ''; dressPage(); } });
   const header = document.createElement('header');
   header.className = 'site';
   header.id = 'siteHeader';
@@ -369,6 +402,7 @@ function buildChrome(activeKey){
       '<button class="menu-toggle pixel" id="menuToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">☰</button>' +
     '</div>';
   document.body.prepend(header);
+  if (activeKey !== 'home') document.addEventListener('click', leaveByDoor);
   syncHeaderHeight(header);
   buildAuthModal();
   markNewHonors();

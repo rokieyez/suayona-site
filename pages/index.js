@@ -449,6 +449,8 @@ const belowFold = (() => {
   let rainbowFrom = 0, rainbowUntil = 0;
   let torch = false;                                     // 밤에 켜는 손전등
   const raining = () => weather.rain || performance.now() < shower;
+  let snowLies = false;                                  // 눈이 그쳤어도 쌓여 있는 날(common.js snowDay) — 땅이 하얗고 수아·연아의 눈사람이 선다
+  const white = () => weather.snow || snowLies;
   let snowPainted = false;                               // 마을 그림에 눈을 구워 넣었는지
   let ct = 0;                                            // 구름 전용 시계 — 바람이 세면 빨리 간다
   // ?weather=rain|snow|fog|wind 로 미리 볼 수 있다 (phase·season 과 같은 이유)
@@ -468,9 +470,15 @@ const belowFold = (() => {
       weather.wind = c.wind_speed_10m > 25 ? 2.2 : c.wind_speed_10m > 12 ? 1.5 : 1;
       // 눈은 지붕마다 그리는 것이 아니라 마을 그림 한 장에 통째로 굽는다. 날씨는 늦게
       // 도착하므로, 눈 여부가 바뀌었을 때만 마을을 한 번 더 그린다(300ms 짜리라 아껴 쓴다).
-      if (weather.snow !== snowPainted) paint(() => paintGround());
+      if (white() !== snowPainted) paint(() => paintGround());
       kick();
     }).catch(() => {});
+  snowDay().then(on => {
+    if (!on) return;
+    snowLies = true;
+    if (VG && !snowPainted) paint(() => paintGround());
+    kick();
+  });
 
   // ---- 생일 ----
   // 아이 생일은 이 공개 스크립트에 적지 않는다 — DB 의 kids 표는 가족만 읽게 해 뒀는데 월·일이 누구나 받는
@@ -817,7 +825,7 @@ const belowFold = (() => {
     cropBaked = null;                                  // 배수가 달라지면 밭 덧그림도 다시 굽는다
     roadBaked = null;
     VG = Village.render({
-      w: vw, h: vh, hs: HS * dpr, orgX: Math.round(vw / 2 - 24), orgY, cliff, night: dim, litP: CLOCK.litP, snow: weather.snow,
+      w: vw, h: vh, hs: HS * dpr, orgX: Math.round(vw / 2 - 24), orgY, cliff, night: dim, litP: CLOCK.litP, snow: white(),
       season: SEASON,                                  // 풀·나무·꽃·먼 밭이 계절 색을 입는다 (농장과 같은 넉 달 갈아입기)
       liveCrops: true,                                 // 밭은 비워 두고, 진짜 농장을 보고 여기서 심는다
       floatSchool: true,                               // 안데레 섬은 따로 받아 하늘에 둥실 띄운다(drawSchool 아래)
@@ -826,7 +834,7 @@ const belowFold = (() => {
     });
     VG.dpr = dpr;
     canvas.dataset.lights = VG.lights.length;           // 시험용 — 시각에 따라 불 켜진 창이 몇인지 밖에서 읽는다
-    snowPainted = weather.snow;                          // 지금 그림에 눈이 얹혀 있는지
+    snowPainted = white();                               // 지금 그림에 눈이 얹혀 있는지
     horizon = VG.horizon * HS;
     const g = VG.canvas.getContext('2d');
     // 시간대 색은 맨 마지막에 한 겹으로 덮는다. source-atop 이라 하늘로 비치는 빈 자리에는 묻지 않는다.
@@ -853,7 +861,13 @@ const belowFold = (() => {
     layoutTags();
     maybePanHint();
     paintScenes();
+    document.dispatchEvent(new Event('village-ready'));  // 맨 아래 '문으로 나오기'가 듣는다
   }
+  // 문으로 나온 길이면 그 집이 화면에 들게 마을을 당긴다(폰은 마을이 화면보다 넓다). 이름표의 화면 자리를 다시 잰 뒤 돌려준다
+  window.showHouse = tag => {
+    if (panMax) { panX = Math.max(-panMax, Math.min(0, Math.round(W / 2 - parseFloat(tag.style.left)))); moveTags(0); draw(); }
+    return tag.getBoundingClientRect();
+  };
 
   // ---- 메뉴 카드 그림 ----
   // 방금 그린 마을에서 그 건물 자리를 오려 카드에 붙인다. 따로 그린 아이콘이 아니라 같은 마을이라 계절·눈·밤 불빛이 늘 맞는다.
@@ -1244,6 +1258,52 @@ const belowFold = (() => {
       ctx.fillRect(Math.round((x + 1) * HS + gx), Math.round((y - 14) * HS + gy), b, b);
       ctx.fillStyle = '#e8913a';                           // 당근 코
       ctx.fillRect(Math.round((x - 1) * HS + gx), Math.round((y - 12) * HS + gy), b * 2, b);
+    });
+  }
+  // ---- 수아와 연아가 만든 눈사람 둘 ----
+  // 진짜로 눈이 온 날에만 성 앞 큰 나무 옆 눈밭에 선다. 큰 것은 수아(코랄 목도리에 털모자), 작은 것은 연아(민트 목도리에 나뭇잎 귀).
+  const PALS = [
+    { tx: 13.02, ty: 6.98, w: 34, h: 38, lines: ['수아가 만든 눈사람이야', '눈덩이 굴리느라 손 시렸어!', '모자는 내 거 빌려준 거야'] },
+    { tx: 13.78, ty: 7.06, w: 26, h: 27, lines: ['연아가 만든 눈사람이야', '귀는 나뭇잎으로 달았어', '옆에 있는 건 언니 거야'] },
+  ];
+  function palArt(n){
+    const m = PALS[n], cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h;
+    const g = cv.getContext('2d', { willReadFrequently: true }), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const ball = (cx, cy, rx, ry) => {                   // 왼쪽 위에서 빛이 드는 눈덩이
+      for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+        const a = (x + .5 - cx) / rx, b = (y + .5 - cy) / ry; if (a * a + b * b > 1) continue;
+        const l = -a * .55 - b * .8; px(x, y, 1, 1, l > .25 ? '#ffffff' : l > -.35 ? '#eaf2fb' : l > -.72 ? '#cfdeef' : '#b3c8e0');
+      }
+    };
+    const twig = (x, y, dx, dy, len) => { for (let i = 0; i < len; i++) px(Math.round(x + dx * i), Math.round(y + dy * i), 1, 1, '#7a5636'); };
+    if (n === 0) {
+      ball(17, 28, 11, 9); ball(17, 14, 7.5, 7);
+      px(11, 19, 12, 3, '#ff7f8a'); px(11, 21, 12, 1, '#d85a67'); px(20, 21, 3, 7, '#ff7f8a'); px(20, 24, 3, 1, '#ffd2d6'); px(20, 27, 3, 1, '#d85a67');
+      px(10, 7, 15, 3, '#fff3e0'); px(10, 9, 15, 1, '#e3cfae'); px(11, 3, 13, 4, '#e2574c'); px(13, 2, 9, 1, '#e2574c'); px(11, 3, 3, 4, '#f07a6c'); px(15, 0, 4, 3, '#fff3e0');
+      px(13, 12, 2, 2, '#2f2a24'); px(19, 12, 2, 2, '#2f2a24'); px(16, 14, 3, 1, '#f0913a'); px(16, 15, 2, 1, '#c96f1f'); px(14, 17, 1, 1, '#2f2a24'); px(15, 18, 4, 1, '#2f2a24'); px(19, 17, 1, 1, '#2f2a24');
+      px(16, 25, 2, 2, '#2f2a24'); px(16, 29, 2, 2, '#2f2a24');
+      twig(27, 25, .8, -.8, 7); twig(30, 22, 0, -1, 4); twig(6, 25, -.75, -.6, 7); twig(3, 22, .2, -1, 3);
+    } else {
+      ball(13, 20, 8, 6.4); ball(13, 11, 6, 5.6);
+      [[7, 3, -1], [17, 3, 1]].forEach(([x, y]) => { px(x, y + 1, 3, 4, '#6fb567'); px(x + 1, y, 1, 6, '#4f9450'); });
+      px(8, 14, 10, 2, '#6cc7b3'); px(8, 15, 10, 1, '#45a08c'); px(8, 15, 3, 5, '#6cc7b3'); px(8, 17, 3, 1, '#d6f2ea'); px(8, 19, 3, 1, '#45a08c');
+      px(10, 9, 1, 2, '#2f2a24'); px(15, 9, 1, 2, '#2f2a24'); px(12, 11, 2, 1, '#f0913a'); px(8, 11, 2, 1, '#ffb7bd'); px(16, 11, 2, 1, '#ffb7bd'); px(12, 13, 2, 1, '#2f2a24');
+      px(13, 20, 1, 1, '#2f2a24'); px(13, 22, 1, 1, '#2f2a24');
+      twig(20, 18, .9, -.6, 5); twig(5, 18, -.9, -.6, 5);
+    }
+    // 흰 눈밭 위에서도 보이게 둘레에 한 줄
+    const d = g.getImageData(0, 0, m.w, m.h).data, on = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && d[(y * m.w + x) * 4 + 3] > 0;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) px(x, y, 1, 1, '#4b5568');
+    if (HAS_PHASE) tintLayer(g, m.w, m.h, PHASE);
+    return { canvas: cv, w: m.w, h: m.h, ox: Math.round(m.w / 2), oy: m.h - 1 };
+  }
+  function drawPals(gx, gy){
+    if (!snowLies || !VG) return;
+    PALS.forEach((m, n) => {
+      const p = VG.dotAt(m.tx, m.ty), sp = m.art || (m.art = palArt(n));
+      for (let i = -2; i <= 2; i++) { const hw = Math.round((n ? 9 : 12) * Math.sqrt(1 - i * i / 9)); ctx.fillStyle = 'rgba(70,96,130,.28)'; ctx.fillRect(Math.round((p.x + 2 - hw) * HS + gx), Math.round((p.y - 1 + i) * HS + gy), Math.round(hw * 2 * HS), Math.ceil(HS)); }
+      blitDots(sp, p.x, p.y, gx, gy);
+      hits.push({ kind: 'snowpal', idx: n, x: p.x * HS + gx, y: (p.y - m.h) * HS + gy, w: (m.w - 8) * HS, h: m.h * HS });
     });
   }
   // 남이 만들어 둔 눈사람 — 사흘 안의 것만
@@ -1728,6 +1788,7 @@ const belowFold = (() => {
       const p = VG.secrets[sec.spot] || VG.secrets[0], hw = sec.sp[0].length * ss / 2 + 4;
       avoid.push({ x0: p.x - hw, x1: p.x + hw, y0: p.y - sec.sp.length * ss - 4, y1: p.y + 2, foot: p.y });
     });
+    if (snowLies) PALS.forEach(m => { const p = VG.dotAt(m.tx, m.ty); avoid.push({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 32, y1: p.y + 2, foot: p.y }); });
     VG.labels.forEach(l => { const hw = (l.text.length * 15 + 34) / 2 / HS; avoid.push({ x0: l.x - hw, x1: l.x + hw, y0: l.y - 36 / HS, y1: l.y + 14 / HS }); });
     const g = VG.walkable(kidProfile(castS), avoid, 0.3);
     if (!g.cells.length) return null;
@@ -1985,6 +2046,7 @@ const belowFold = (() => {
     drawSteps(gx, gy);
     drawPlanted(gx, gy);
     drawSnowmen(gx, gy);
+    drawPals(gx, gy);
     drawPigeons(gx, gy);
     if (VG) drawCat(gx, gy);
     drawRuler(gx, gy);
@@ -2565,6 +2627,11 @@ const belowFold = (() => {
       syncHud();
       return;
     }
+    if (hit.kind === 'snowpal') {
+      const m = PALS[hit.idx]; m.said = ((m.said === undefined ? -1 : m.said) + 1) % m.lines.length;
+      sfx('prop'); say(m.lines[m.said], hit); popAt(hit.x, hit.y, SPRITES.star, 3);
+      return;
+    }
     if (hit.kind === 'secret') {
       const sec = secrets.find(s => s.key === hit.key);
       if (!sec) return;
@@ -2645,7 +2712,7 @@ const belowFold = (() => {
     if (STEP_KINDS[w.kind]) { step(w); return; }
     if (w.kind !== 'grass' && w.kind !== 'garden') return;
     // 눈 오는 날엔 꽃 대신 눈덩이. 눈 위에 꽃을 심는 것보다 눈사람을 만드는 편이 겨울답다
-    if (weather.snow) { snowball(w, p); return; }
+    if (white()) { snowball(w, p); return; }
     if (plantedHere >= PLANT_MAX) return;
     const now = performance.now();
     if (now - plantAt < 1200) return;
@@ -3804,6 +3871,53 @@ belowFold(async () => {
   if (!tags || !box.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let going = false, running = [];
 
+  // 이름표가 가리키는 집의 문자리에 빛나는 문을 세우고, 마을 그림이 그 문을 중심으로 커지게 맞춘다.
+  // far: 문 한가운데에서 가장 먼 모서리까지 덮는 배율
+  function doorAt(a){
+    const r = a.getBoundingClientRect(), b = box.getBoundingClientRect(), dot = +a.dataset.dot;
+    const x = r.left + r.width / 2 - b.left + (+a.dataset.dx), y = r.bottom - b.top + (+a.dataset.dy);
+    const w = 11 * dot, h = 19 * dot;                       // 문 한 짝 — 마을 도트로 11×19
+    const door = document.createElement('div');
+    door.className = 'doorway';
+    door.style.cssText = 'left:' + (x - w / 2) + 'px; top:' + (y - h / 2) + 'px; width:' + w + 'px; height:' + h + 'px;';
+    box.appendChild(door);
+    canvas.style.transformOrigin = x + 'px ' + y + 'px';
+    return { door, far: Math.max(Math.max(x, b.width - x) / (w * .3), Math.max(y, b.height - y) / (h * .3)) * 1.1 };
+  }
+
+  // ---- 문으로 나오기 ----
+  // 다른 쪽에서 홈을 누르고 왔으면(common.js leaveByDoor) 그 집 문 안에서 시작해, 빛이 문으로 줄어들며 마을이 멀어진다.
+  // 첫 그림이 뜨기 전에는 index.html 머리의 한 줄이 화면을 같은 빛깔로 덮어 둔다(html.from-door).
+  const root = document.documentElement;
+  if (root.classList.contains('from-door')) {
+    let from = '';
+    try { from = JSON.parse(sessionStorage.getItem('sy.from')).p; sessionStorage.removeItem('sy.from'); } catch (e) { /* 읽지 못하면 보통 때처럼 연다 */ }
+    const name = p => p.replace(/\.html$/, '').split('/')[1] || '', SAME = { run: 'games', mine: 'games' };
+    const key = SAME[name(from)] || name(from);
+    const lift = () => root.classList.remove('from-door');
+    document.addEventListener('village-ready', () => {
+      const a = [...tags.children].find(t => t.dataset.dot && !t.hash && name(t.pathname) === key);
+      if (!a || !key || window.scrollY > 40) { lift(); return; }
+      window.showHouse(a);
+      const { door, far } = doorAt(a), near = 3.4, slow = 'cubic-bezier(.25,.6,.3,1)', keep = { duration: 1050 };
+      lift();
+      going = true;
+      running = [
+        canvas.animate([{ transform: 'scale(' + near * 1.5 + ')' }, { transform: 'scale(' + near + ')', offset: .26, easing: slow }, { transform: 'scale(1)' }], keep),
+        tags.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], keep),
+        $('.hero-copy').animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], keep),
+        door.animate([
+          { transform: 'scale(' + far + ')', opacity: 1, easing: 'cubic-bezier(.1,.5,.4,1)' },
+          { transform: 'scale(' + near + ')', opacity: 1, offset: .26, easing: slow },
+          { opacity: 1, offset: .62 },
+          { transform: 'scale(1)', opacity: 0 },
+        ], keep),
+      ];
+      const done = () => { door.remove(); going = false; };
+      running[3].finished.then(done, done);
+    }, { once: true });
+  }
+
   // 누를 낌새가 보이면 미리 받아 둔다 — 다가가는 동안 다음 쪽이 준비된다
   const asked = new Set();
   const ready = e => {
@@ -3822,17 +3936,7 @@ belowFold(async () => {
     e.preventDefault();
     if (going) return;
     going = true;
-    const r = a.getBoundingClientRect(), b = box.getBoundingClientRect(), dot = +a.dataset.dot;
-    const x = r.left + r.width / 2 - b.left + (+a.dataset.dx), y = r.bottom - b.top + (+a.dataset.dy);
-    const w = 11 * dot, h = 19 * dot;                       // 문 한 짝 — 마을 도트로 11×19
-    const door = document.createElement('div');
-    door.className = 'doorway';
-    door.style.cssText = 'left:' + (x - w / 2) + 'px; top:' + (y - h / 2) + 'px; width:' + w + 'px; height:' + h + 'px;';
-    box.appendChild(door);
-    // 문 한가운데에서 가장 먼 모서리까지 덮는 배율
-    const far = Math.max(Math.max(x, b.width - x) / (w * .3), Math.max(y, b.height - y) / (h * .3)) * 1.1;
-    const near = 3.4, ease = 'cubic-bezier(.45,.05,.75,.6)', keep = { duration: 720, fill: 'forwards' };
-    canvas.style.transformOrigin = x + 'px ' + y + 'px';
+    const { door, far } = doorAt(a), near = 3.4, ease = 'cubic-bezier(.45,.05,.75,.6)', keep = { duration: 720, fill: 'forwards' };
     running = [
       canvas.animate([{ transform: 'scale(1)', easing: ease }, { transform: 'scale(' + near + ')', offset: .66 }, { transform: 'scale(' + near * 1.5 + ')' }], keep),
       tags.animate([{ opacity: 1 }, { opacity: 0, offset: .2 }, { opacity: 0 }], keep),

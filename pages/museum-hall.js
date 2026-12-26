@@ -2,12 +2,14 @@
 // 방 그림(gallery-room.js · concert-room.js, 둘 다 512×484)은 네모 캔버스 안에서 끝나 크림색 위에 떠 있었다.
 // 그 뒤에 같은 각도·같은 색·같은 난수로 벽과 바닥을 더 그려, 방이 쪽 전체를 채운 것처럼 보이게 한다.
 // 도트 한 칸 = 방의 한 칸(방 캔버스 폭 / 512 px). 방 자리를 재서 격자를 맞추므로 이음매가 안 보인다.
-// 싣는 순서: gallery-room → concert-room → 이 파일 → portfolio. 밖으로는 window.MUSEUM_HALL 만 내놓는다.
+// 벽·창 그리는 붓은 hall-kit.js 에 있다(업적전시실과 같이 쓴다).
+// 싣는 순서: gallery-room → concert-room → hall-kit → 이 파일 → portfolio. 밖으로는 window.MUSEUM_HALL 만 내놓는다.
 (() => {
   'use strict';
   const main = document.querySelector('main'), rooms = document.getElementById('rooms');
-  if (!main || !rooms) return;
-  const CX = 172, FLOOR0 = 228, WTOP = 4, WALLH = 224;                    // 방 모서리 x · 모서리 바닥 y · 벽 위 · 벽 높이(gallery-room.js 와 같은 값)
+  if (!main || !rooms || !window.HALL_KIT) return;
+  const { CX, rgb, add, over, prand, tileAt, windowAt } = HALL_KIT;
+  const FLOOR0 = 228, WALLH = 224;                                        // 모서리 바닥 y · 벽 높이(gallery-room.js 와 같은 값)
   const FRONT = 34;                                                       // 도구 단추 아래로 바닥이 더 나오는 만큼(px)
 
   const hall = document.createElement('div');
@@ -15,49 +17,6 @@
   const cv = document.createElement('canvas'), dimBox = document.createElement('i'), beam = document.createElement('b');
   hall.append(cv, dimBox, beam);
   main.prepend(hall);
-
-  // ---------- 색 ----------
-  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  const add = (c, d) => c.map(v => Math.max(0, Math.min(255, v + d)));
-  const over = (c, o, a) => c.map((v, i) => v + (o[i] - v) * a);          // 위에 한 겹 덮은 색
-  const seeds = new Map();
-  function prand(k){                                                      // gallery-room.js 와 같은 난수 — 벽지 얼룩과 마루 색이 이어진다
-    let v = seeds.get(k);
-    if (v === undefined) { let h = 2166136261; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); } v = ((h >>> 0) % 10007) / 10007; seeds.set(k, v); }
-    return v;
-  }
-
-  // ---------- 위쪽 벽의 긴 창 — 바깥 하늘이 시간과 철을 따라간다 ----------
-  const WIN = { w: 46, h: 112, gap: 96, sill: -16 };
-  const SKY = { day: ['#7cc4ec', '#bfe4f7', '#eaf6ff'], dusk: ['#7a4a86', '#ff8a5c', '#ffd9a0'], night: ['#0f1c38', '#1f3462', '#3a5088'] };
-  function windowAt(u, v, start, side, look){
-    if (u < start) return null;
-    const n = Math.floor((u - start) / WIN.gap), x = (u - start) % WIN.gap;
-    if (start + n * WIN.gap + WIN.w + 4 > look.edge[side]) return null;       // 화면 끝에 걸려 잘리는 창은 안 낸다
-    const y = v - (WIN.sill - WIN.h);
-    if (x >= WIN.w + 4 || y < 0 || y >= WIN.h + 8) return null;
-    if (y >= WIN.h) {                                                     // 창턱
-      if (look.season === 'winter' && y < WIN.h + 4) return ['#ffffff', 0];
-      return [y < WIN.h + 5 ? '#f8f3e8' : '#a8977c', 0];
-    }
-    const X = x - 2, half = WIN.w / 2, dx = X + .5 - half;
-    if (X < 0 || X >= WIN.w) return null;
-    const arch = y < half ? Math.sqrt(half * half - (half - y) * (half - y)) : half, edge = arch - Math.abs(dx);
-    if (edge < 0) return null;
-    if (edge < 3 || y < 3) return ['#6b4a30', 0];
-    if (edge < 4) return ['#a97b4f', 0];
-    if (Math.abs(dx) < 1.5 || (y > half && (y - half) % 30 < 2)) return ['#7d5735', 0];
-    const sky = SKY[look.phase], k = Math.floor((y / WIN.h) * 6) / 5, p = prand('win' + side + n + ':' + X + ':' + y);
-    if (look.phase === 'night') {
-      if (p > .985) return ['#fff6d8', 1];
-      if (n === 0 && side && Math.hypot(X - 30, y - 34) < 7 && Math.hypot(X - 34, y - 32) > 6) return ['#fff3c4', 1];
-    }
-    if (look.season === 'winter' && p < .02) return ['#ffffff', 1];
-    if (look.phase === 'day') { const c = Math.sin((X + n * 23) / 7) * 5 + Math.sin((X + n * 9) / 3) * 2; if (y > 52 - c && y < 62 + (n % 2) * 6) return ['#ffffff', 1]; }
-    // 창 아래에 비치는 나무 머리
-    if (y > WIN.h - 20 + Math.sin((X + n * 17) / 5) * 4) return [look.season === 'winter' ? '#dfeaf2' : look.season === 'autumn' ? '#d8893f' : look.season === 'spring' ? '#f3b3cb' : '#6fb567', look.phase === 'night' ? .25 : 1];
-    return [sky[k < .5 ? (k < .25 ? 0 : 1) : 2] || sky[2], 1];
-  }
 
   // ---------- 전시실 ----------
   const TILE = [rgb('#dcc09a'), rgb('#cfb088')], SEAM = rgb('#8a6a48'), GRAIN = rgb('#c3a274');
@@ -69,7 +28,7 @@
         if (v >= WALLH - 5) return tint(add(rgb('#4a4038'), side ? 0 : -14));
         const dim = side ? 0 : -14;
         if (v < 0) {
-          const w = windowAt(u, v, look.win[side], side, look);
+          const w = windowAt(side, u, v, look);
           if (w) { const c = rgb(w[0]); return w[1] === 1 ? c : w[1] ? over(tint(c), c, w[1]) : tint(add(c, dim)); }
           if (v > -4) return tint(add(rgb('#cdbfa6'), dim));                // 몰딩 위 턱
           return tint(add(high, dim + Math.round((prand('w' + side + ':' + (u >> 3) + ':' + (v >> 3)) - .5) * 4)));
@@ -81,11 +40,9 @@
         return tint(add(wall, dim + Math.round((prand('w' + side + ':' + (u >> 3) + ':' + (v >> 3)) - .5) * 4) + Math.round(5 - v * 9 / WALLH)));
       },
       floorAt(X, Y){
-        const a = (X - CX) / 28, b = (Y - 242) / 14, i = Math.round((a + b) / 2), j = Math.round((b - a) / 2);
-        const cx = CX + (i - j) * 28, cy = 242 + (i + j) * 14, k = Math.floor((Y - cy + 14) / 2), hw = (k < 7 ? k + 1 : 14 - k) * 4 - 1, dx = X + .5 - cx;
-        const J = Math.max(0, Math.min(5, j));
-        if (Math.abs(dx) > hw) return tint(SEAM);
-        if ((Y === cy - 3 && dx > -14 && dx < -2) || (Y === cy + 2 && dx > 2 && dx < 14)) return tint(add(GRAIN, -J * 2));
+        const { i, j, dx, dy, seam } = tileAt(X, Y, FLOOR0 + 14), J = Math.max(0, Math.min(5, j));
+        if (seam) return tint(SEAM);
+        if ((dy === -3 && dx >= -14 && dx < -2) || (dy === 2 && dx >= 2 && dx < 14)) return tint(add(GRAIN, -J * 2));
         return tint(add(TILE[(i + j) % 2 ? 0 : 1], (Math.floor(prand('f' + i + ':' + j) * 3) - 1) * 4 - J * 2));
       },
     };
@@ -125,38 +82,19 @@
     const isConcert = rooms.dataset.room === 'concert';
     const stage = document.getElementById(isConcert ? 'concertCv' : 'galleryCv');
     if (!stage || !stage.offsetWidth) { hall.hidden = true; key = ''; delete main.dataset.hall; return; }
-    const m = main.getBoundingClientRect(), r = stage.getBoundingClientRect(), k = r.width / 512;
-    const padX = Math.ceil((r.left - m.left) / k), padY = Math.ceil((r.top - m.top) / k);
-    const height = rooms.getBoundingClientRect().bottom - m.top + FRONT, w = padX + Math.ceil((m.right - r.left) / k) + 1, h = Math.ceil(height / k) + 2;
+    const height = rooms.getBoundingClientRect().bottom - main.getBoundingClientRect().top + FRONT;
+    geo = HALL_KIT.measure(stage, main, height);
     const look = window.GALLERY && GALLERY.look ? GALLERY.look() : { phase: 'day', wall: '#efe8da' };
     look.season = typeof seasonNow === 'function' ? seasonNow() : 'summer';
-    // 창은 제목·탭 옆으로 비켜 놓는다
-    let L = CX, R = CX;
-    main.querySelectorAll('.section-head h1, .section-head p, .room-tabs').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width) return; L = Math.min(L, (b.left - r.left) / k); R = Math.max(R, (b.right - r.left) / k); });
-    look.win = [Math.max(30, Math.ceil(170 - L) + 12), Math.max(60, Math.ceil(R - CX) + 16)];
-    look.edge = [CX - 2 + padX, w - padX - CX];
-    const now = [isConcert, look.phase, look.wall, look.season, w, h, padX, padY, k.toFixed(3), look.win].join();
-    geo = { k, x: r.left - m.left, y: r.top - m.top };
+    Object.assign(look, HALL_KIT.windowsBeside(geo, main.querySelectorAll('.section-head h1, .section-head p, .room-tabs')));   // 창은 제목·탭 옆으로 비켜 놓는다
+    const now = [isConcert, look.phase, look.wall, look.season, geo.w, geo.h, geo.padX, geo.padY, geo.k.toFixed(3), look.win].join();
     main.dataset.hall = isConcert || look.phase === 'night' ? 'dark' : 'light';
     main.dataset.phase = isConcert ? 'concert' : look.phase;
     main.style.setProperty('--works-wall', look.wall);
     hall.hidden = false; hall.style.height = height + 'px';
     if (now === key) return;
     key = now;
-    cv.width = w; cv.height = h;
-    cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px';
-    cv.style.left = geo.x - padX * k + 'px'; cv.style.top = geo.y - padY * k + 'px';
-    const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data, by = isConcert ? concert() : gallery(look);
-    for (let px = 0; px < w; px++) {
-      const X = px - padX, side = X >= CX ? 1 : 0, u = side ? X - CX : CX - 2 - X, base = WTOP + Math.round(u / 2);
-      for (let py = 0; py < h; py++) {
-        const Y = py - padY, v = Y - base, c = v < WALLH ? by.wallAt(side, u, v) : by.floorAt(X, Y), i = (py * w + px) * 4;
-        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
-      }
-    }
-    // 방 안쪽 모서리 그늘 — 방 그림과 같은 짙기로 위쪽 벽까지 잇는다
-    g.putImageData(im, 0, 0);
-    if (!isConcert) for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(40,24,10,' + (.16 * (1 - i / 14)).toFixed(3) + ')'; g.fillRect(padX + CX + i, 0, 1, padY + WTOP + Math.round(i / 2)); g.fillRect(padX + CX - 2 - i, 0, 1, padY + WTOP + Math.round(i / 2)); }
+    HALL_KIT.fill(cv, geo, WALLH, isConcert ? concert() : gallery(look), isConcert ? 0 : .16);
   }
 
   // 방 그림이 액자로 다가갈 때(gallery-room.js 의 cam) 둘레 벽도 같은 만큼 다가간다. sx·sy 는 방 칸 단위

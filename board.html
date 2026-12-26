@@ -154,6 +154,43 @@
   .voice-note button{margin-top:4px;}
   .post .voice-lab{display:block; margin-top:10px; font-size:var(--t1); font-weight:800;
     color:var(--ink-soft);}
+  /* 일기책 만들기 — 고르는 창과, 인쇄할 때만 나오는 책(pages/diary-book.js) */
+  .book-row{max-width:680px; margin:0 auto 18px; text-align:right;}
+  .bk-set{display:flex; gap:18px; align-items:flex-start;}
+  .bk-prev{flex:none; width:138px; height:auto; box-shadow:4px 4px 0 rgba(47,42,36,.25);}
+  .bk-set .field{margin:0 0 6px; font-size:var(--t1); font-weight:800;}
+  .bk-chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px;}
+  .bk-chips .dot-btn{padding:6px 11px;}
+  .bk-chips .dot-btn.on{background:var(--lemon);}
+  .bk-secret{display:flex; gap:6px; align-items:center; font-size:var(--t2); margin:0 0 12px;}
+  .bk-sum{margin:0; font-size:var(--t3); font-weight:800;}
+  .modal-box .msg{margin:16px 0 0; font-size:var(--t2); line-height:1.6; color:var(--ink-soft);}
+  #bookSheet{position:absolute; left:-9999px; top:0; width:688px;}
+  .bk-page{position:relative; width:688px; height:962px; overflow:hidden; box-sizing:border-box; padding-top:16px;}
+  .bk-page .post.nb{max-width:none; box-shadow:none; opacity:1; transform:none;}
+  .bk-cover{padding:0; display:grid; place-items:center;}
+  .bk-cover canvas{display:block; width:688px; height:940px; image-rendering:pixelated;}
+  .bk-photos{margin:0 0 14px;}
+  .bk-photos.two{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .bk-photos img{display:block; width:100%; object-fit:contain; background:#fff; border:2px solid var(--ink); box-sizing:border-box;}
+  .bk-no{position:absolute; left:0; right:0; bottom:0; margin:0; text-align:center; font-size:14px; font-weight:700;}
+  .bk-toc{padding:26px 30px;}
+  .bk-toc h2{margin:0 0 22px; font-family:'Suayona Dot', 'Suayona Sans', sans-serif; font-size:36px; text-align:center;}
+  .bk-toc ol{list-style:none; margin:0; padding:0;}
+  .bk-toc li{display:flex; align-items:baseline; gap:14px; padding:7px 2px; border-bottom:2px dotted #b9ab93; font-size:16px;}
+  .bk-toc li span{flex:0 0 86px;} .bk-toc li b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .bk-toc li em{font-style:normal; font-size:14px;} .bk-toc li i{flex:0 0 28px; text-align:right; font-style:normal; font-weight:800;}
+  .bk-made{margin:26px 0 0; text-align:right; font-size:14px;}
+  @page{size:A4; margin:14mm;}
+  @media (max-width:480px){ .bk-set{gap:14px;} .bk-prev{width:104px;} }
+  @media print{
+    #bookSheet{display:none;}
+    .book-row{display:none;}
+    html.book, html.book body{display:block; min-height:0; height:auto; overflow:visible !important; background:none;}
+    html.book body > *:not(#bookSheet){display:none !important;}
+    html.book #bookSheet{display:block; position:static; margin:0 auto; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    html.book .bk-page{break-after:page; break-inside:avoid;}
+    html.book .bk-page:last-child{break-after:auto;}
+  }
   /* 종이 — 한 편이 두 장으로 갈라지지 않게, 스프링과 날씨 동그라미(배경 그림)도 찍히게 */
   @media print{
     .section-head{display:none;}                                        /* 제목만 찍힌 첫 장이 생긴다 */
@@ -177,6 +214,8 @@
     <!-- 아이가 로그인했을 때만 뜨는 칩 둘 (전체 / 내 일기) -->
     <div class="post-filter" id="postFilter" hidden></div>
 
+    <div class="book-row" id="bookRow" hidden><button type="button" class="dot-btn small" id="bookBtn">📖 일기책 만들기</button></div>
+
     <div class="posts" id="posts"></div>
     <div class="more-box" id="moreBox" hidden>
       <button class="dot-btn" type="button" id="moreBtn">더보기</button>
@@ -191,5 +230,6 @@
 <script src="/event/compress.js"></script>
 <script src="./common.js"></script>
 <script src="/pages/board.js"></script>
+<script src="/pages/diary-book.js"></script>
 </body>
 </html>

@@ -18,7 +18,20 @@
 <style>
   /* 업적전시실 — 모험단 보물 저장고가 돌벽 보물 창고라면 여기는 밝은 나무 벽의 작은 박물관 */
   .honor-room{max-width:1080px; margin:0 auto 34px;}
-  .honor-room + .honor-room{padding-top:26px; border-top:3px dashed var(--ink-soft);}
+  .honor-room + .honor-room{margin-top:74px; padding-top:44px;}
+  /* 방의 벽과 바닥이 화면 끝까지 이어진다 — .hall 은 아이마다 하나, pages/honor-hall.js 가 그린다 */
+  .page-top{position:relative;}
+  .page-top > .wrap{position:relative; z-index:1;}
+  .hall{position:absolute; left:0; width:100%; overflow:hidden; z-index:0; pointer-events:none;}
+  .hall canvas{position:absolute; display:block; image-rendering:pixelated;}
+  .hall::before, .hall b{content:''; position:absolute; left:0; right:0; z-index:1;}
+  .hall::before{top:0; height:14px; background:linear-gradient(#4e3220 0 4px, #dcb27a 4px 8px, #9c6c42 8px 12px, rgba(40,24,10,.18) 12px);}   /* 방 위 천장 테 */
+  .hall.sua::before{display:none;}                                                       /* 수아 방은 머리줄에 바로 닿는다 */
+  .hall b{bottom:0; height:12px; background:linear-gradient(rgba(40,24,10,.28) 0 2px, #dcb27a 2px 5px, #9c6c42 5px 8px, #4e3220 8px);}      /* 마루 끝 */
+  .has-hall :is(.section-head p, .museum-card .sub, .museum-msg, .room-paper, .term-dates, .honor-note){color:var(--ink); font-weight:600;}
+  .has-hall[data-phase="night"] :is(.museum-msg, .room-paper){color:#fff3dc; text-shadow:0 1px 0 #2b1d14;}      /* 밤에는 마루가 어둡다 */
+  .has-hall .honor-list{margin-top:58px;}
+  .has-hall .museum-stage{margin-top:22px;}                                                /* 깃발 줄이 임기 날짜에 닿지 않게 */
   .honor-room.sua .museum-card h2{color:var(--coral-ink);}
   .honor-room.yona .museum-card h2{color:var(--mint-ink, #22705d);}
   .title-sash{line-height:0; margin:0 auto 4px; max-width:560px;}
@@ -140,5 +153,7 @@
 <script src="./common.js"></script>
 <script src="/pages/kid-art.js?v=0929c"></script>
 <script src="/pages/honors.js"></script>
+<script src="/pages/hall-kit.js"></script>
+<script src="/pages/honor-hall.js"></script>
 </body>
 </html>

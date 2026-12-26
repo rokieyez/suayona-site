@@ -118,6 +118,9 @@
   .doorway{position:absolute; z-index:5; pointer-events:none; background:var(--page);
     box-shadow:inset 0 0 0 2px #6b4427, inset 0 0 0 3px #ffd979;
     clip-path:polygon(0 24%, 9% 24%, 9% 12%, 22% 12%, 22% 5%, 36% 5%, 36% 0, 64% 0, 64% 5%, 78% 5%, 78% 12%, 91% 12%, 91% 24%, 100% 24%, 100% 100%, 0 100%);}
+  /* 다른 쪽에서 홈으로 나오는 길 — 마을이 그려질 때까지 문 안의 빛으로 덮어 둔다. 스크립트가 못 오면 2.5초 뒤 저절로 걷힌다 */
+  .from-door .hero::after{content:''; position:absolute; inset:0; z-index:4; background:var(--page); animation:doorLift .3s 2.5s forwards;}
+  @keyframes doorLift{to{opacity:0; visibility:hidden;}}
   .scroll-cue{
     position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:2;
     font-size:12px; color:#fff;
@@ -339,7 +342,20 @@
   #fresh:not([hidden]) ~ #memory, #fresh:not([hidden]) ~ #menu, #memory:not([hidden]) ~ #menu{padding-top:72px;}
   #draw-cta{padding-top:112px;}
   #counts{padding-top:112px; padding-bottom:112px;}
-  .fossil-gap{height:148px;}
+  .fossil-gap{position:relative; height:212px; scroll-margin-top:90px;}
+  .dig-sign{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 28px); margin:0; padding:6px 12px;
+    background:#fffaf0; border:2px solid var(--ink); font-size:var(--t2); line-height:1.5; text-align:center; word-break:keep-all; color:var(--ink);}
+  .dig-sign:empty{display:none;}
+  .dig-sign b{margin-right:4px;}
+  .dig-sign button{font:inherit; font-weight:800; margin-left:4px; padding:2px 9px; border:2px solid var(--ink); background:var(--lemon); color:var(--ink); cursor:pointer;}
+  @media (pointer:coarse){ .dig-sign button{min-height:34px;} }
+  /* 묻힌 조각을 누르는 자리 — 그림은 뒤 캔버스에 있고 여기는 투명하다 */
+  .dig-spots button{position:absolute; width:48px; height:44px; margin:-24px 0 0 -24px; padding:0; border:0; background:none; cursor:pointer;}
+  .dig-spots button:focus-visible{outline:3px solid var(--lemon); outline-offset:1px;}
+  .dig-pop{position:absolute; z-index:3; transform:translate(-50%,-100%); width:max-content; max-width:calc(100% - 16px); padding:6px 11px; background:#fffaf0; border:2px solid var(--ink); font-size:var(--t2); color:var(--ink); animation:digUp .26s steps(4);}
+  .dig-pop a{color:var(--coral-ink); font-weight:800;}
+  @keyframes digUp{from{transform:translate(-50%,-55%); opacity:0;}}
+  @media (prefers-reduced-motion: reduce){ .dig-pop{animation:none;} }
   #guest{padding-bottom:236px;}
   .under .section-head p, .under .dex-line, .under .growth-list summary, .under .growth-add .msg{
     color:#fff3dc; text-shadow:0 1px 0 #2b1d14, 0 0 6px rgba(43,29,20,.75);}
@@ -399,6 +415,8 @@
   .count b{display:block; font-size:30px; line-height:1.2; font-variant-numeric:tabular-nums;}
   .count span{display:block; margin-top:6px; font-size:var(--t2); font-weight:700; color:var(--ink-soft);}
 </style>
+<!-- 홈으로 나오는 길인지는 첫 그림이 뜨기 전에 알아야 해서 이 한 줄만 여기 둔다(나머지는 pages/index.js '문으로 나오기') -->
+<script>try{if(Date.now()-JSON.parse(sessionStorage.getItem('sy.from')).t<15000)document.documentElement.classList.add('from-door')}catch(e){}</script>
 </head>
 <body>
 
@@ -565,7 +583,8 @@
 <!-- 아래쪽 구획을 언제 불러올지 재는 표식. 구획들이 hidden 이라 크기가 0 이어서
      자기 자신으로는 못 잰다. -->
 <div id="belowFold" aria-hidden="true"></div>
-<div class="fossil-gap" aria-hidden="true"></div>   <!-- 창고와 다음 구간 사이, 공룡 화석이 묻힌 자리 -->
+<!-- 창고와 다음 구간 사이, 공룡 화석이 묻힌 자리. 뼈 조각은 땅속 일곱 군데에 흩어져 있다(pages/underground.js '화석 찾기') -->
+<div class="fossil-gap" id="dig"><p class="dig-sign" id="digSign"></p></div>
 
 <section class="section-pad" id="duel" hidden>
   <div class="wrap">
@@ -666,6 +685,7 @@
     </div>
   </div>
 </section>
+<div class="dig-spots" id="digSpots"></div>
 
 </div>
 

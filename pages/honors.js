@@ -1002,6 +1002,7 @@ function render(){
     if (!sec){ sec = buildRoom(k); box.appendChild(sec); }
     withKid(k, () => renderRoom(sec, k));
   });
+  if (window.HONOR_HALL) HONOR_HALL.paint();                            // 방 둘레의 벽과 바닥(honor-hall.js)
   syncUrl();
 }
 function renderRoom(sec, k){

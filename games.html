@@ -16,71 +16,62 @@
 <link href="/fonts/dot.css" rel="stylesheet">
 <link href="./style.css" rel="stylesheet">
 <style>
-  /* 첫 화면 메뉴 카드와 같은 모양 — 그쪽 CSS 는 index.html 안에 있어서 여기 따로 적는다 */
-  .menu-grid{display:flex; flex-wrap:wrap; gap:14px; justify-content:center;}
-  .menu-card{
-    position:relative; display:flex; flex-direction:column; gap:8px; align-items:flex-start;
-    flex:1 1 240px; max-width:300px; padding:18px 16px 14px; text-decoration:none; color:inherit;
-  }
-  .menu-card canvas[data-icon]{width:48px; height:48px; image-rendering:pixelated;}
-  .menu-card h3{margin:0; font-size:var(--t3); font-weight:800;}
-  .menu-card p{margin:0; font-size:var(--t2); color:var(--ink-soft); line-height:1.6; padding-right:48px;}
-  .menu-card .go{white-space:nowrap; margin-top:auto; padding-top:8px; font-size:12px; color:var(--coral-ink); font-weight:800;}
-  .menu-card .num{position:absolute; top:8px; right:10px; font-size:12px; color:var(--ink-soft); opacity:.5;}
-  /* 카드마다 그곳의 친구가 한 마리 서 있다 */
-  .menu-card .who{
-    position:absolute; right:10px; bottom:10px; width:46px; height:46px;
-    image-rendering:pixelated; pointer-events:none;
-  }
-  @media (max-width:560px){
-    .menu-grid{gap:10px;}
-    .menu-card{padding:14px 12px 12px; gap:6px; flex:1 1 calc(50% - 5px); max-width:none;}
-    .menu-grid > :last-child:nth-child(odd){flex-basis:100%;}
-    .menu-card h3{font-size:var(--t3);}
-    .menu-card p{font-size:var(--t1); line-height:1.55; padding-right:0;}
-    .menu-card .go{font-size:12px; padding-top:6px;}
-  }
+  /* 오락실 — 벽과 양탄자는 #arcadeCv 한 장, 오락기는 링크 하나가 한 대다. 그림은 pages/games.js 가 그린다.
+     도트 한 칸 = 2px. 오락기 몸통 132×224칸, 그 안의 화면은 208×156px */
+  body{display:flex; flex-direction:column;}
+  .arcade{position:relative; flex:1 0 auto; width:100%; background:#574467; overflow:hidden; padding-bottom:76px;}
+  #arcadeCv{position:absolute; left:0; top:0; display:block; image-rendering:pixelated; pointer-events:none;}
+  .arcade > .wrap{position:relative;}
+  .arcade .section-head p{color:#fff3dc; font-weight:600; text-shadow:0 1px 0 #2b2230;}
+  .cabs{display:flex; flex-wrap:wrap; justify-content:center; gap:66px 48px;}
+  .cab{position:relative; display:block; width:264px; height:448px; text-decoration:none; color:var(--ink);}
+  .cab canvas{position:absolute; display:block; image-rendering:pixelated;}
+  .cab-body{left:0; top:0; width:264px; height:448px;}
+  .cab-screen{left:18px; top:82px; width:208px; height:156px;}
+  .cab-name{position:absolute; left:10px; top:10px; width:222px; height:46px; margin:0; display:grid; place-items:center; font-family:'Suayona Dot', 'Suayona Sans', sans-serif; font-size:24px; font-weight:700; line-height:1; white-space:nowrap;}
+  .cab-card{position:absolute; left:18px; top:287px; width:206px; height:108px; padding:8px 10px; background:#fffaf0; border:2px solid var(--ink); display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start;}
+  .cab-card p{margin:0; font-size:var(--t1); line-height:1.5; word-break:keep-all;}
+  .cab-card .go{padding:3px 10px; background:var(--lemon); border:2px solid var(--ink); font-size:var(--t1); font-weight:800; line-height:1.4;}
+  .cab:hover .cab-name{color:var(--coral-ink);}
+  .cab:hover .go, .cab:focus-visible .go{background:var(--coral);}
+  .cab:active .go{transform:translate(1px, 1px);}
+  .cab:focus-visible{outline:3px solid var(--lemon); outline-offset:6px;}
+  @media (max-width:699px){ .cabs{gap:64px;} }
+  @media print{ #arcadeCv{display:none;} .arcade{background:none;} .arcade .section-head p{color:#000; text-shadow:none;} }
 </style>
 </head>
 <body>
 
-<section class="page-top section-pad">
+<main class="arcade page-top section-pad" id="arcade">
+  <canvas id="arcadeCv" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="section-head reveal">
       <h1>게임</h1>
       <p>수아랑 연아랑에서 놀&nbsp;수&nbsp;있는&nbsp;것들이에요. 전부&nbsp;도트로&nbsp;만들었어요</p>
     </div>
 
-    <div class="menu-grid">
-      <a class="dot-card menu-card reveal" href="./run.html">
-        <canvas class="who" data-char="squirrel" aria-hidden="true"></canvas>
-        <span class="num pixel">01</span>
-        <canvas data-icon="heart" width="48" height="48"></canvas>
-        <h3>한 번 눌러 뛰기</h3>
-        <p>화면을 톡 누르면 폴짝. 목숨은 하나, 18초마다 배경이 바뀌어요 — 들판에서 천국까지 열 곳.</p>
-        <span class="go pixel">뛰러 가기 →</span>
+    <div class="cabs">
+      <a class="cab" href="./run.html" data-hue="coral" data-play="run">
+        <canvas class="cab-body" aria-hidden="true"></canvas>
+        <canvas class="cab-screen" aria-hidden="true"></canvas>
+        <h2 class="cab-name">한 번 눌러 뛰기</h2>
+        <div class="cab-card"><p>톡 누르면 폴짝 뛰어요.<br>목숨은 하나고, 18초마다<br>배경이 바뀌어요.</p><span class="go">뛰러 가기</span></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./mine.html">
-        <canvas class="who" data-char="cat" aria-hidden="true"></canvas>
-        <span class="num pixel">02</span>
-        <canvas data-icon="flag" width="48" height="48"></canvas>
-        <h3>지뢰찾기</h3>
-        <p>마을 밭에서 지뢰를 피해 땅을 여는 도트 지뢰찾기. 초급·중급·고급과 깃발·물음표·화음까지 그대로예요.</p>
-        <span class="go pixel">찾으러 가기 →</span>
+      <a class="cab" href="./mine.html" data-hue="mint" data-play="mine">
+        <canvas class="cab-body" aria-hidden="true"></canvas>
+        <canvas class="cab-screen" aria-hidden="true"></canvas>
+        <h2 class="cab-name">지뢰찾기</h2>
+        <div class="cab-card"><p>마을 밭에서 지뢰를 피해<br>땅을 열어요. 초급부터<br>고급까지 세 단계예요.</p><span class="go">찾으러 가기</span></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./quest.html">
-        <canvas class="who" data-char="fox" aria-hidden="true"></canvas>
-        <span class="num pixel">03</span>
-        <canvas data-icon="star" width="48" height="48"></canvas>
-        <h3>수아연아 모험단</h3>
-        <p>일기를 쓰고 작품을 올리면 캐릭터가 자라는 턴제 모험. 자매가 함께 이번 주 보스를 쓰러뜨려요.</p>
-        <span class="go pixel">모험 떠나기 →</span>
+      <a class="cab" href="./quest.html" data-hue="lemon" data-play="quest">
+        <canvas class="cab-body" aria-hidden="true"></canvas>
+        <canvas class="cab-screen" aria-hidden="true"></canvas>
+        <h2 class="cab-name">수아연아 모험단</h2>
+        <div class="cab-card"><p>일기를 쓰면 캐릭터가 자라요.<br>자매가 함께 이번 주 보스를<br>쓰러뜨려요.</p><span class="go">모험 떠나기</span></div>
       </a>
     </div>
   </div>
-</section>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.114.0"
         integrity="sha384-0UK+HVlz5Y7F//atDpPysyocv/PjGXQoBX+XSaL/eEotARW8rPFh+lL5sO0Ljzfi"

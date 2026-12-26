@@ -145,15 +145,39 @@
   });
   const shroom = (c, f) => stamp('shroom' + c + f, 18, 18, g => { R(g, 7, 9, 4, 8, '#e9f3e6'); R(g, 10, 9, 1, 8, '#b9cfc2'); ell(g, 9, 8, 7.4, 6, c === 'sky' ? [f ? '#eaffff' : '#c8fbff', '#6fe0e8', '#3aa7bd'] : [f ? '#fff0ff' : '#ffd6f4', '#f08fd6', '#b85aa6']); R(g, 1, 9, 6, 6, 'rgba(0,0,0,0)'); [[5, 6], [11, 5], [8, 9]].forEach(([x, y]) => R(g, x, y, 2, 2, '#fff')); });
   const ammonite = () => stamp('ammonite', 24, 24, g => { ell(g, 12, 12, 10, 10, ['#e6d3ac', '#cdb486', '#a88d60']); for (let a = 0; a < 20; a += .12) { const r = 9.4 - a * .46; R(g, 12 + Math.cos(a) * r, 12 + Math.sin(a) * r, 1, 1, '#83683f'); } for (let i = 0; i < 14; i++) { const a = i * .45; curve(g, [[12 + Math.cos(a) * 9, 12 + Math.sin(a) * 9], [12 + Math.cos(a) * 7.6, 12 + Math.sin(a) * 7.6], [12 + Math.cos(a) * 6.8, 12 + Math.sin(a) * 6.8]], [1, 1], '#a88d60'); } }, '#54402a');
-  // 목 긴 공룡 뼈 (150×62)
-  const dino = () => stamp('dino', 150, 64, g => {
-    const B = '#efe4c8', D = '#c9b58c', bone = (p, w) => { curve(g, p.map(q => [q[0], q[1] + 1]), w, D); curve(g, p, w, B); };
-    bone([[20, 13], [36, 14], [48, 28]], [3, 4]); bone([[48, 28], [70, 16], [96, 27]], [4, 4]); bone([[96, 27], [118, 38], [146, 34]], [4, 1]);
-    for (let i = 0; i < 26; i++) { const t = i / 25, u = 1 - t, a = t < .3 ? 0 : t < .64 ? 1 : 2, k = [t / .3, (t - .3) / .34, (t - .64) / .36][a], q = [[[20, 13], [36, 14], [48, 28]], [[48, 28], [70, 16], [96, 27]], [[96, 27], [118, 38], [146, 34]]][a], v = 1 - k; R(g, v * v * q[0][0] + 2 * v * k * q[1][0] + k * k * q[2][0], v * v * q[0][1] + 2 * v * k * q[1][1] + k * k * q[2][1] - 4 + u * 0, 1, 2, D); }
-    for (let i = 0; i < 9; i++) { const x = 54 + i * 4.4, y = 23 - Math.sin(i / 8 * Math.PI) * 2; bone([[x, y], [x - 4, y + 11], [x + 1, y + 19 - Math.abs(i - 4) * 1.2]], [2, 1]); }
-    [[52, 32, 48, 45, 51, 59], [60, 33, 60, 46, 64, 59], [92, 30, 99, 44, 93, 59], [98, 30, 108, 43, 106, 59]].forEach(([a, b, c, d, e, f]) => { bone([[a, b], [(a + c) / 2, (b + d) / 2], [c, d]], [4, 3]); bone([[c, d], [(c + e) / 2, (d + f) / 2], [e, f]], [3, 3]); R(g, e - 3, f, 8, 3, B); R(g, e - 3, f + 2, 8, 1, D); });
-    ell(g, 13, 12, 9, 6.4, [B, B, D]); R(g, 2, 14, 13, 3, B); R(g, 3, 19, 13, 2, D); ell(g, 13, 10, 2.4, 2.4, '#4a3626'); R(g, 5, 11, 2, 1, '#4a3626'); [4, 7, 10, 13].forEach(x => R(g, x, 17, 1, 2, '#fffaf0'));
-  }, '#4a3626');
+  // 목 긴 공룡 뼈 (150×62) — 일곱 부위. 아직 못 찾은 부위(have 에 없는 번호)는 흙에 눌린 자국으로만 보인다.
+  // f 가 1 이면 고개와 꼬리를 조금 든다(다 맞춘 뒤 까딱까딱)
+  const PARTS = ['머리뼈', '목뼈', '등뼈', '갈비뼈', '꼬리뼈', '앞다리뼈', '뒷다리뼈'];
+  const dino = (have, f) => stamp('dino' + have.slice().sort().join('') + '_' + f, 150, 64, g => {
+    const up = f ? 1 : 0;
+    const one = (k, B, D, hole) => {
+      const bone = (p, w) => { curve(g, p.map(q => [q[0], q[1] + 1]), w, D); curve(g, p, w, B); };
+      // 등줄기 토막 — 굽은 뼈 위에 돌기를 띄엄띄엄 세운다
+      const spine = (p, w, n) => { bone(p, w); for (let i = 0; i < n; i++) { const t = (i + .5) / n, v = 1 - t; R(g, v * v * p[0][0] + 2 * v * t * p[1][0] + t * t * p[2][0], v * v * p[0][1] + 2 * v * t * p[1][1] + t * t * p[2][1] - 4, 1, 2, D); } };
+      const legs = list => list.forEach(([a, b, c, d, e, h]) => { bone([[a, b], [(a + c) / 2, (b + d) / 2], [c, d]], [4, 3]); bone([[c, d], [(c + e) / 2, (d + h) / 2], [e, h]], [3, 3]); R(g, e - 3, h, 8, 3, B); R(g, e - 3, h + 2, 8, 1, D); });
+      if (k === 0) { ell(g, 13, 12 - up, 9, 6.4, [B, B, D]); R(g, 2, 14 - up, 13, 3, B); R(g, 3, 19 - up, 13, 2, D); ell(g, 13, 10 - up, 2.4, 2.4, hole); R(g, 5, 11 - up, 2, 1, hole); [4, 7, 10, 13].forEach(x => R(g, x, 17 - up, 1, 2, B)); }
+      if (k === 1) spine([[20, 13 - up], [36, 14 - up], [48, 28]], [3, 4], 8);
+      if (k === 2) spine([[48, 28], [70, 16], [96, 27]], [4, 4], 9);
+      if (k === 3) for (let i = 0; i < 9; i++) { const x = 54 + i * 4.4, y = 23 - Math.sin(i / 8 * Math.PI) * 2; bone([[x, y], [x - 4, y + 11], [x + 1, y + 19 - Math.abs(i - 4) * 1.2]], [2, 1]); }
+      if (k === 4) spine([[96, 27], [118, 38 - up], [146, 34 - up * 3]], [4, 1], 9);
+      if (k === 5) legs([[52, 32, 48, 45, 51, 59], [60, 33, 60, 46, 64, 59]]);
+      if (k === 6) legs([[92, 30, 99, 44, 93, 59], [98, 30, 108, 43, 106, 59]]);
+    };
+    const order = [1, 2, 4, 3, 5, 6, 0];
+    order.filter(k => !have.includes(k)).forEach(k => one(k, '#4a382c', '#453327', '#584233'));
+    order.filter(k => have.includes(k)).forEach(k => one(k, '#efe4c8', '#c9b58c', '#4a3626'));
+  }, '#453327');
+  // 흙에 반쯤 묻힌 조각 하나 (22×18)
+  const shard = k => stamp('shard' + k, 22, 18, g => {
+    const B = '#f4ead0', D = '#c9b58c', H = '#4a3626', V = [B, B, D];
+    if (k === 0) { ell(g, 12, 7, 7.6, 5.4, V); R(g, 2, 9, 12, 3, B); R(g, 3, 13, 10, 2, D); ell(g, 13, 6, 2, 2, H); R(g, 5, 8, 2, 1, H); [4, 7, 10].forEach(x => R(g, x, 12, 1, 1, B)); }
+    if (k === 1) [[3, 13], [6, 9.5], [9.5, 7], [13.5, 5.6], [17.5, 5]].forEach(([x, y]) => ell(g, x, y, 2.1, 2.1, V));
+    if (k === 2) [[3, 9], [7, 7.4], [11, 7], [15, 7.6], [18.6, 9.4]].forEach(([x, y]) => { R(g, x - .5, y - 5, 1, 4, D); ell(g, x, y, 1.9, 1.9, V); });
+    if (k === 3) { curve(g, [[3, 4], [11, 2], [19, 5]], [2, 2], B); [4, 8, 12, 16].forEach((x, i) => { curve(g, [[x + 1, 5], [x - 2, 11], [x + 2, 15 - (i % 3)]], [2, 1], D); curve(g, [[x, 4], [x - 3, 10], [x + 1, 15 - (i % 3)]], [2, 1], B); }); }
+    if (k === 4) { curve(g, [[2, 5], [9, 14], [20, 11]], [4, 1], D); curve(g, [[2, 4], [9, 13], [20, 10]], [4, 1], B); [[4, 4], [7, 7], [11, 9], [15, 9]].forEach(([x, y]) => R(g, x, y - 1, 1, 2, D)); }
+    if (k === 5) { curve(g, [[5, 14], [11, 9], [16, 4]], [3, 3], D); curve(g, [[5, 13], [11, 8], [16, 3]], [3, 3], B); [[4, 12], [6, 15], [15, 2.6], [18, 5]].forEach(([x, y]) => ell(g, x, y, 2, 2, V)); }
+    if (k === 6) { curve(g, [[14, 3], [16, 7], [11, 9]], [4, 3], B); curve(g, [[11, 9], [8, 11], [9, 14]], [3, 3], B); curve(g, [[13, 9], [10, 11], [11, 14]], [1, 1], D); R(g, 4, 14, 9, 3, B); R(g, 4, 16, 9, 1, D); ell(g, 14, 3.4, 2.6, 2.4, V); }
+  }, '#3a2a1e');
   // 호수에 사는 아기 공룡 — 화석과 짝 (44×44)
   const nessie = f => stamp('nessie' + f, 50, 46, g => {
     const c = ['#a9e0b0', '#74c08a', '#4b9570'];
@@ -197,6 +221,56 @@
     (g, x, y) => { burrow(g, x, y, 32, 19, '#4c5a50'); glow(g, x, y + 2, 30, '111,224,232', .05); [['sky', -22, -4], ['pink', -7, -9], ['sky', 7, -3]].forEach(([c, dx, dy], i) => live(x + dx, y + dy, 18, 18, (q, f) => put(q, shroom(c, (f + i) % 2), x + dx, y + dy))); },
     (g, x, y) => { put(g, onggi(28, 36), x - 26, y - 20); put(g, onggi(22, 28), x + 6, y - 8); put(g, ammonite(), x - 6, y + 22); for (let i = 0; i < 10; i++) ell(g, x - 26 + rnd(i, 61) * 54, y + 20 + rnd(i, 62) * 6, 2, 1.3, ['#fff3b0', '#ffd24f', '#d79a24']); },
   ];
+
+  // ---------- 화석 찾기 ----------
+  // 공룡 뼈 일곱 조각이 땅속 곳곳에 묻혀 있고, 주울 때마다 화석 자리의 뼈대가 하나씩 맞춰진다. 이 기기에만 적는다.
+  // round: 몇 번째 판인지 — 다시 파묻으면 조각들이 자리를 바꾼다
+  const KEEP = 'sy.bones', sign = document.getElementById('digSign'), spots = document.getElementById('digSpots');
+  let bones = { round: 0, got: [] };
+  try { const b = JSON.parse(localStorage.getItem(KEEP)); if (b && Array.isArray(b.got)) bones = { round: b.round | 0, got: b.got.filter(k => k >= 0 && k < PARTS.length) }; } catch (e) { /* 저장이 막힌 브라우저 — 이 자리에서만 센다 */ }
+  const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(bones)); } catch (e) { /* 위와 같다 */ } };
+  function tellDig(){
+    if (!sign) return;
+    const n = bones.got.length, all = n === PARTS.length;
+    sign.innerHTML = all ? '<b>공룡 뼈를 다 맞췄어요!</b> <button type="button">다시 파묻기</button>' : '<b>공룡 뼈 ' + n + '/' + PARTS.length + '</b> ' + (n ? '남은 조각도 땅속에 묻혀 있어요' : '땅속 곳곳에 묻힌 조각을 찾아 주세요');
+    if (all) sign.querySelector('button').addEventListener('click', () => { bones = { round: bones.round + 1, got: [] }; keep(); if (typeof sfx === 'function') sfx('brush'); paint(); });
+  }
+  function bury(g, at){
+    if (!spots || !sign) return;
+    spots.innerHTML = ''; tellDig();
+    at.forEach(([x, y], i) => {
+      const k = (i * 3 + bones.round) % PARTS.length;
+      if (bones.got.includes(k)) return;
+      x = Math.round(x); y = Math.round(y);
+      const old = document.createElement('canvas'); old.width = 34; old.height = 26; old.getContext('2d').drawImage(base, x - 17, y - 13, 34, 26, 0, 0, 34, 26);
+      ell(g, x, y + 3, 14, 7, i === 6 ? ['#2a5a7c', '#1f4a6b', '#16324e'] : ['rgba(30,18,10,.34)', 'rgba(30,18,10,.34)', 'rgba(30,18,10,.34)']);
+      put(g, shard(k), x - 11, y - 9);
+      [[-9, 7], [-4, 8], [2, 8], [8, 7]].forEach(([dx, dy], n) => ell(g, x + dx, y + dy, 3, 1.8, i === 6 ? ['#4f7f9d', '#356383', '#234a66'] : n % 2 ? ['#a5775a', '#86583f', '#63402c'] : ['#8f6649', '#744c35', '#563627']));
+      const glint = { x: x + 5, y: y - 13, w: 7, h: 7, draw: (q, f) => { if (f && !still) return; R(q, x + 8, y - 13, 1, 7, '#fff8dc'); R(q, x + 5, y - 10, 7, 1, '#fff8dc'); R(q, x + 7, y - 11, 3, 3, '#ffffff'); } };
+      alive.push(glint);
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', '묻혀 있는 뼈 조각 줍기');
+      b.style.left = x * S + 'px'; b.style.top = y * S + 'px';
+      b.addEventListener('click', () => {
+        bones.got.push(k); keep();
+        alive = alive.filter(a => a !== glint);
+        g.drawImage(old, x - 17, y - 13);
+        b.remove(); show(0, true); tellDig(); pop(x, y, k);
+      });
+      spots.appendChild(b);
+    });
+  }
+  // 주운 자리에 무엇인지 잠깐 띄운다. 마지막 조각이면 뼈대로 가는 길을 같이 준다
+  function pop(x, y, k){
+    const all = bones.got.length === PARTS.length, p = document.createElement('div');
+    p.className = 'dig-pop'; p.setAttribute('role', 'status');
+    p.innerHTML = all ? '<b>마지막 조각이에요!</b> <a href="#dig">맞춰진 공룡 보기</a>' : '<b>' + PARTS[k] + '</b>를 찾았어요';
+    spots.appendChild(p);
+    const half = p.offsetWidth / 2 + 8;
+    p.style.left = Math.max(half, Math.min(W * S - half, x * S)) + 'px'; p.style.top = y * S - 26 + 'px';
+    if (typeof sfx === 'function') sfx(all ? 'key' : 'secret');
+    setTimeout(() => p.remove(), all ? 9000 : 2200);
+  }
 
   // ---------- 한 장 그리기 ----------
   let W = 0, H = 0, base = null, alive = [];
@@ -306,9 +380,9 @@
     }
 
     // 4층 — 화석. 붓질하다 만 자리처럼 둘레가 조금 어둡다
-    const fy = (room.y1 + dig.in) / 2 + 4, fx = W / 2;
+    const fy = room.y1 + 46, fx = W / 2;
     for (let y = -36; y <= 36; y++) for (let x = -92; x <= 92; x++) { const q = Math.pow(Math.abs(x) / 92, 3) + Math.pow(Math.abs(y) / 36, 3) + (rnd((fx + x) >> 2, (fy + y) >> 2) - .5) * .16; if (q < 1) R(g, fx + x, fy + y, 1, 1, q > .9 ? '#3d2c22' : rnd(fx + x, fy + y) > .93 ? '#6b5240' : '#584233'); }
-    put(g, dino(), fx - 75, fy - 32);
+    live(fx - 75, fy - 32, 150, 64, (q, f) => put(q, dino(bones.got, bones.got.length === PARTS.length ? f : 0), fx - 75, fy - 32));
     if (W > 300) [[.12, -14], [.2, 12], [.82, -16], [.9, 10]].forEach(([t, dy], i) => i % 2 ? put(g, ammonite(), W * t, fy + dy) : leaf(g, W * t, fy + dy));
 
     // 5층 — 수정과 보물
@@ -354,6 +428,12 @@
       R(q, bx + 2, y + 9, 38, 1, '#8fd9ea');
     });
     for (let i = 0; i < W / 26; i++) { const y = lakeY + 6 + rnd(i, 52) * 36, in_ = (y - lakeY) * .8 + 6, n = 6 + rnd(i, 53) * 14, x = shoreL + in_ + rnd(i, 51) * (shoreR - shoreL - in_ * 2 - n); if (y < lakeY + 12 && ((x > bx - 18 && x < bx + 50) || (x > nx - 18 && x < nx + 46))) continue; live(x, y, Math.ceil(n) + 6, 1, (q, f) => R(q, x + (f ? 4 : 0), y, n, 1, i % 3 ? '#2d6488' : '#4f9dbd')); }
+
+    // 뼈 조각을 숨기는 일곱 자리 — 어느 폭에서도 글과 카드가 없는 곳. 차례대로 두더지 옆, 첫 간판 옆, 개미 방, 창고 위 흙, 창고 바닥, 끝 간판 옆, 호수 바닥
+    bury(g, [
+      [(hx + 46 + mx - 24) / 2, hy - 2], wide ? [W * .3, menu.in + 14] : [18, menu.in + 14], [W * .62, ay + 14],
+      [W * .83, (cta.y1 + room.in - 26) / 2], wide ? [W / 2 + 66, floor - 6] : [78, floor - 6], wide ? [W * .69, last.in + 14] : [W - 19, last.in + 14], [W * .5, lakeY + 25],
+    ]);
 
     cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
     show(0, true);
