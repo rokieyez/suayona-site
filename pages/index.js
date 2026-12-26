@@ -658,6 +658,7 @@ const belowFold = (() => {
       farmCrops = Math.max(0, Number(data.crops) || 0);
       cropBaked = null;                      // 밭이 달라졌으니 덧그림을 다시 굽는다
       draw();                                // 한 장만 — 움직임을 줄인 화면에서는 다음 장이 안 온다
+      paintScenes('farm');                   // 메뉴의 농장 그림에도 같은 작물을 심는다
     }).catch(() => {});
   }
   if (window.requestIdleCallback) requestIdleCallback(loadFarmLive, { timeout: 3000 });
@@ -850,6 +851,56 @@ const belowFold = (() => {
     if (VG.school) VG.school.glow = dim ? { a: NIGHT ? 0.55 : 0.26, lights: VG.lights.filter(l => l.school) } : null;
     layoutTags();
     maybePanHint();
+    paintScenes();
+  }
+
+  // ---- 메뉴 카드 그림 ----
+  // 방금 그린 마을에서 그 건물 자리를 오려 카드에 붙인다. 따로 그린 아이콘이 아니라 같은 마을이라 계절·눈·밤 불빛이 늘 맞는다.
+  // at: 그림 가운데에 올 마을 칸(tx, ty)과 높이 z(도트). who: 그 앞에 세울 친구들 [그림, tx, ty].
+  // 깃발·풍차 날개·나룻배·밭 작물은 마을 그림에 없으니(첫화면이 움직이며 그린다) 멈춘 한 장을 얹는다.
+  const SCENES = {
+    gallery: { at: [1.9, 2.3, 30], who: [['sua', 3.75, 3.75]] },
+    farm:    { at: [7.7, 9.9, 16], who: [['chick', 8.9, 11.0]] },
+    castle:  { at: [11.0, 3.6, 42], who: [['fox', 10.9, 6.2]] },
+    plaza:   { at: [6.6, 6.6, 20], who: [['sua', 5.95, 6.95], ['yona', 7.25, 6.25]] },
+    house:   { at: [5.2, 1.3, 36], who: [['yona', 5.75, 2.5]] },
+    tent:    { at: [1.6, 6.2, 44], who: [] },
+    bench:   { at: [1.9, 10.4, 12], who: [['yona', 2.75, 10.9]] },
+    stall:   { at: [7.35, 4.25, 16], who: [['chick', 7.5, 5.0]] },
+    mill:    { at: [12.9, 9.4, 38], who: [['squirrel', 12.05, 10.35]] },
+  };
+  function paintScenes(only){
+    if (!VG || !VG.canvas || !VG.canvas.width || !VG.dotAt) return;
+    const dpr = VG.dpr || 1, k = VG.canvas.width / VG.w;
+    document.querySelectorAll('canvas.scene').forEach(cv => {
+      const sc = SCENES[cv.dataset.scene];
+      if (!sc || (only && only !== cv.dataset.scene)) return;
+      const cw = cv.clientWidth, chh = cv.clientHeight;
+      if (!cw || !chh) return;
+      // 도트 한 칸을 화면 점 정수 개로 — 큰 그림은 1.5배, 작은 그림(폰의 반쪽 카드까지)은 1배쯤
+      const m = Math.max(1, Math.round((cw > 240 ? 1.5 : 1) * dpr));
+      const w = Math.ceil(cw * dpr / m), h = Math.ceil(chh * dpr / m);
+      const p = VG.dotAt(sc.at[0], sc.at[1]), X0 = Math.round(p.x - w / 2);
+      // 화면마다 오리는 도트 수가 달라 낮은 그림에서는 친구 다리가 잘렸다 — 가장 앞에 선 발이 그림 안에 들 만큼 내려 잡는다
+      const feet = sc.who.map(([, tx, ty]) => VG.dotAt(tx, ty).y);
+      const Y0 = Math.round(Math.max(p.y - sc.at[2] - h / 2, ...feet.map(y => y + 4 - h)));
+      cv.width = w; cv.height = h;
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      paint(() => drawSkyBands(g, w, h, 1, [{ at: 0, color: SCENE.sky[2] }, { at: 0.5, color: SCENE.sky[3] }, { at: 1, color: SCENE.sky[4] }]));
+      g.drawImage(VG.canvas, X0 * k, Y0 * k, w * k, h * k, 0, 0, w, h);
+      const crops = bakeCrops();
+      if (crops && crops.cv) g.drawImage(crops.cv, crops.x0 - X0, crops.y0 - Y0, crops.cv.width / HS, crops.cv.height / HS);
+      const put = (f, x, y) => g.drawImage(f.canvas, Math.round(x - X0 - f.ox), Math.round(y - Y0 - f.oy));
+      if (VG.boat) put(VG.boat.frame, VG.boat.x, VG.boat.y);
+      if (VG.sails) put(VG.sails.frames[2], VG.sails.x, VG.sails.y);
+      (VG.flags || []).forEach((f, i) => put(f.frames[(i * 3) % f.frames.length], f.x, f.y));
+      sc.who.forEach(([name, tx, ty]) => {
+        const sp = SPRITES[name]; if (!sp) return;
+        const q = VG.dotAt(tx, ty), x = Math.round(q.x - X0 - sp[0].length / 2), y = Math.round(q.y - Y0 - sp.length);
+        g.fillStyle = 'rgba(47,42,36,.22)'; g.fillRect(x + 3, y + sp.length - 1, sp[0].length - 6, 2);   // 발밑 그늘
+        drawSprite(g, sp, x, y, 1, HAS_PHASE ? phaseWash(sp, PHASE) : undefined);
+      });
+    });
   }
 
   // 계절이 뿌리는 것 — 봄 꽃잎, 가을 낙엽, 겨울 눈
@@ -2790,21 +2841,6 @@ $$('canvas[data-icon]').forEach(cv => {
   drawSprite(ctx, sp, Math.floor((cv.width - w*s)/2), Math.floor((cv.height - h*s)/2), s);
 });
 
-// ================= 메뉴 카드에 선 캐릭터 =================
-// 어디로 가는 곳인지 글로만 적혀 있었다. 카드마다 그곳의 친구를 하나씩 세워
-// 첫 화면의 등장인물과 메뉴를 한 식구로 묶는다.
-$$('canvas[data-char]').forEach(cv => {
-  const sp = SPRITES[cv.dataset.char];
-  if (!sp) return;
-  // 스프라이트마다 원래 크기가 제각각이라(수아 42칸, 상그렐라 18칸) 배율을 그때그때 잡아
-  // 화면에서 보이는 크기를 46px 안팎으로 맞춘다. 줄이지는 않는다 — 도트는 줄이면 뭉개진다.
-  const s = Math.max(1, Math.floor(46 / Math.max(sp[0].length, sp.length)));
-  cv.width = sp[0].length * s; cv.height = sp.length * s;
-  const g = cv.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  drawSprite(g, sp, 0, 0, s);
-});
-
 // ================= 도트 그리기 미리보기 =================
 (function(){
   const cv = $('#drawPeek'); if (!cv) return;
@@ -3046,8 +3082,8 @@ belowFold(async () => {
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     mine.slice(0, 3).forEach((r, n) => draw(g, ART[lookOf(r)], n * 10 + 1, r.kind === 'title' ? (k === 'sua' ? '#ff7f8a' : '#6cc7b3') : /^#[0-9a-f]{6}$/i.test(r.color || '') ? r.color : '#57b98a'));
     cv.setAttribute('aria-label', mine.slice(0, 3).map(r => r.title).join(', '));
-    const nA = mine.filter(r => r.kind === 'award').length, nL = new Set(mine.filter(r => r.kind === 'level').map(r => r.track)).size, nF = mine.filter(r => r.kind === 'first').length;
-    const t = document.createElement('span'); t.textContent = '🏅' + nA + ' 🪜' + nL + ' ⭐' + nF + ' · ' + mine[0].title;
+    // 카드가 작아져 상 개수만 적는다. 급수·처음 해낸 것·제목까지 적으면 좁은 칸에서 다섯 줄로 뭉개졌다(2026-12-26)
+    const t = document.createElement('span'); t.className = 'hp-n'; t.textContent = '🏅' + mine.filter(r => r.kind === 'award').length; t.title = mine[0].title;
     row.append(cv, t); box.appendChild(row);
   });
   box.hidden = false;

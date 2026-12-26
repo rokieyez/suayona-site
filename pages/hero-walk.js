@@ -17,7 +17,7 @@
   // 다리를 엉덩이에서 서로 반대로 흔든다. hip = 반바지 아랫단 줄, cut = 두 다리를 가르는 선의 [엉덩이 쪽, 발 쪽] 열(서기 칸 기준)
   const LEG_SWING = 13, LEG_LIFT = 8;                                    // 발끝이 앞뒤로 가는 거리 · 앞으로 나오는 발을 드는 높이(시트 px)
   const ROW_SW = 1;                                                      // 앞옆(SW) 줄을 좌우로 뒤집어 남동(SE)으로 걷는다
-  const FONT = '"Suayona Sans", Pretendard, system-ui, sans-serif';
+  const FONT = '"Suayona Icon", "Suayona Sans", Pretendard, system-ui, sans-serif';
   const INK = '#2f2a24', TAU = Math.PI * 2;
   const NAME = { sua: '수아', yona: '연아' }, COLOR = { sua: '#ff7f8a', yona: '#6cc7b3' }, CM = { sua: 150, yona: 135 };
   const DEF_COLOR = { art: '#ff9f68', stage: '#b9a3d6', write: '#ff7f8a', body: '#8ec9ee', heart: '#f7a8bf', grit: '#ffd979', wisdom: '#8fcf6a' };

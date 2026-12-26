@@ -95,7 +95,7 @@ function tripCardHTML(ev, status){
     '<span class="badge-group">' + privateTag +
     '<span class="badge ' + status + '">' + badgeText + '</span></span></div>' +
     '<div class="card-sub">' + escapeHTML(ev.dateRangeText) +
-      (linked ? ' · 📍 장소 ' + linked + '곳' : '') + '</div></div></a>' +
+      (linked ? ' · 📍\u00a0장소\u00a0' + linked + '곳' : '') + '</div></div></a>' +
     todo + adminBtns + '</div>';
 }
 

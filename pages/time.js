@@ -590,7 +590,7 @@ function showGate(){
   }
   $('#app').hidden = true;
   gate.innerHTML =
-    '<p class="why">시간표에는 아이가 몇 시에 어디 있는지가 그대로 담겨 있어요.<br>' +
+    '<p class="why">시간표에는 아이가 몇 시에 어디 있는지가 그대로&nbsp;담겨&nbsp;있어요.<br>' +
     '그래서 이 쪽은 가족만 볼 수 있게 잠가 두었습니다.</p>';
   mountLoginBox(gate, reboot);
   revealNow(gate);

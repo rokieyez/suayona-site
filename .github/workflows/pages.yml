@@ -48,7 +48,7 @@ jobs:
         run: |
           rm -rf docs tools .github node_modules
           rm -f supabase-setup.sql eslint.config.js package.json package-lock.json .gitignore
-          rm -f map/build.py fonts/build-subset.py fonts/build-pretendard-subset.py fonts/pretendard-keep.txt
+          rm -f map/build.py fonts/build-subset.py fonts/build-pretendard-subset.py fonts/pretendard-keep.txt fonts/build-icons.py fonts/icons-art.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -95,3 +95,15 @@
   font-display: swap;
   src: url('/fonts/PretendardVariable.subset.woff2') format('woff2-variations');
 }
+
+/* <icons> */
+/* 이모지를 도트 그림으로 — fonts/build-icons.py 가 쓰는 자리라 손으로 고치지 말 것. 그림은 fonts/icons-art.py.
+   범위에 적은 글자만 맡고 나머지 이모지는 기기 것으로 나온다. */
+@font-face {
+  font-family: 'Suayona Icon';
+  font-weight: 100 900;   /* 굵은 글씨 옆에서 브라우저가 억지로 부풀리지 않게 */
+  font-display: block;
+  src: url('/fonts/SuayonaIcon.woff?v=7780a096') format('woff');
+  unicode-range: U+23EA, U+23ED, U+23F0, U+23F3, U+2600, U+2601, U+26A1, U+26C8, U+270B, U+270D, U+270F, U+2728, U+2744, U+2764, U+2B50, U+1F308, U+1F30A, U+1F30D, U+1F30F, U+1F31F, U+1F324, U+1F326, U+1F327, U+1F328, U+1F32B, U+1F331, U+1F333, U+1F338, U+1F33B, U+1F341, U+1F342, U+1F35C, U+1F382, U+1F389, U+1F396, U+1F399, U+1F3A8, U+1F3AB, U+1F3AC, U+1F3AD, U+1F3AF, U+1F3B2, U+1F3B9, U+1F3C3, U+1F3C5, U+1F3C6, U+1F3DB, U+1F3DF, U+1F3E0, U+1F3E8, U+1F3F0, U+1F3F7, U+1F423, U+1F441, U+1F44D, U+1F44F, U+1F451, U+1F48C, U+1F497, U+1F49E, U+1F4A1, U+1F4AA, U+1F4AC, U+1F4C5, U+1F4C6, U+1F4C8, U+1F4CA, U+1F4CC, U+1F4CD, U+1F4CE, U+1F4D3, U+1F4D4, U+1F4D6, U+1F4DA, U+1F4DC, U+1F4DD, U+1F4E2, U+1F4E4, U+1F4E6, U+1F4EC, U+1F4F4, U+1F4F7, U+1F4F8, U+1F501, U+1F504, U+1F507, U+1F508, U+1F50A, U+1F50D, U+1F50E, U+1F511, U+1F512, U+1F517, U+1F525, U+1F526, U+1F570, U+1F58D, U+1F5A8, U+1F5BC, U+1F5D1, U+1F5D3, U+1F5DC, U+1F5FA, U+1F60E, U+1F6B6, U+1F91D, U+1F947, U+1F94A, U+1F9E3, U+1F9ED, U+1F9F9, U+1F9FA, U+1F9FD, U+1FA84, U+1FA91, U+1FA9C, U+FE0F;
+}
+/* </icons> */

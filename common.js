@@ -2104,9 +2104,24 @@ const SEASON_CAST = {
 // 배경 겹을 깐 페이지에서만 진짜 함수가 된다. 안 깐 페이지에서 불러도 아무 일 없다.
 let repaintBackdrop = function(){};
 
+const PIXEL_V = '1226';   // pixel.js 를 고치면 올린다 — 늦게 부르는 주소는 배포 때 해시가 안 붙는다
 function buildBackdrop(pageKey){
   const recipe = BACKDROP[pageKey];
-  if (!recipe || typeof SPRITES === 'undefined') return;   // 이벤트 페이지 안전장치
+  if (!recipe) return;
+  // 풍경은 pixel.js 의 그림과 색으로 그린다. 그 파일을 안 싣는 쪽(작품전시실·일기장·한 해·시간표·공부 계획)에서는
+  // 본문이 다 뜬 뒤에 불러와 그린다. 2026-09-05 에 용량을 줄이려고 그 쪽들에서 pixel.js 를 빼면서
+  // 여기서 조용히 돌아가 버려, 석 달 넘게 풍경이 통째로 안 나왔다(2026-12-26 에 찾음).
+  if (typeof SPRITES === 'undefined'){
+    document.body.classList.add('has-backdrop');     // 푸터 자리는 미리 잡아 둔다 — 나중에 붙이면 화면이 한 번 밀린다
+    const go = () => {
+      const el = document.createElement('script');
+      el.src = '/pixel.js?v=' + PIXEL_V;
+      el.onload = () => { if (typeof SPRITES !== 'undefined') buildBackdrop(pageKey); };
+      document.head.appendChild(el);                 // 못 받아도 바탕색만 남을 뿐이라 따로 알리지 않는다
+    };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once:true });
+    return;
+  }
 
   const CREAM = getComputedStyle(document.documentElement)
     .getPropertyValue('--cream').trim() || '#fffaf2';
@@ -2181,6 +2196,8 @@ function buildBackdrop(pageKey){
         g.fillStyle = cast;
         g.fillRect(0, 0, W, h);
         g.restore();
+        // 계절빛은 겹 맨 아래의 크림까지 물들여 바탕과 칼로 자른 듯 갈라졌다 — 이음매만 크림으로 한 번 더 흩는다
+        if (L.name === 'far') groundOut(g, W, h, h - 72, S, 'rgba(0,0,0,0)', CREAM);
       }
     });
   }
@@ -2397,6 +2414,36 @@ const BACKDROP = {
     nearH: [96, 64],
     far(g, W, H, S, u){ return BACKDROP.board.far(g, W, H, S, u); },
     mid(g, W, H, S, u){ return BACKDROP.board.mid(g, W, H, S, u); },
+    near(g, W, H, S, u){ return BACKDROP.board.near(g, W, H, S, u); },
+  },
+
+  // 공부 계획 — 학교 가는 길. 언덕 위에 시계탑이 선 학교가 보이고, 길가에 나무와 벤치가 있다.
+  // 부르기만 하고 그림이 없어서 처음부터 민 바탕이었다.
+  study: {
+    nearH: [104, 72],
+    far(g, W, H, S, u){
+      drawSkyBands(g, W, H, S, [
+        { at:0,    color:u.wash(SCENE.sky[2], .66) },
+        { at:0.55, color:u.wash(SCENE.sky[3], .66) },
+        { at:1,    color:u.wash(SCENE.sky[4], .66) },
+      ]);
+      const base = H * 0.60;
+      drawHill(g, [{freq:1.3, amp:12, phase:2.4}], u.wash(SCENE.hills[1], .68), S, base, W, H,
+        { tilt: H * -0.04, lit: u.wash(SCENE.hillsLit[1], .68), litRows:1 });
+      // 학교 — 폭 27칸, 가운데 시계탑. 색은 다른 소품처럼 크림에 풀어 뒤로 물린다
+      const c = v => u.wash(v, .78), mob = W < 640, s = mob ? 2 : 4;     // 폰에서는 제목 간판 옆 빈자리에 들어가게 작게
+      const x0 = Math.round(W * 0.80 / S) * S, y0 = Math.round((base + H * 0.02) / S) * S;
+      const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x0 + x * s, y0 - y * s, w * s, h * s); };
+      r(0, 10, 27, 10, c('#f2d9b8')); r(0, 1, 27, 1, c('#c9a77e'));                       // 본관
+      r(-1, 12, 29, 2, c('#c8674f')); r(0, 13, 27, 1, c('#dd8468'));                      // 지붕
+      r(10, 19, 7, 19, c('#f7e4c8')); r(9, 21, 9, 2, c('#c8674f')); r(11, 22, 5, 1, c('#c8674f')); r(13, 25, 1, 3, c('#8a5f3a'));
+      r(14, 25, 3, 2, c('#5aa9e6'));                                                      // 깃발
+      r(12, 17, 3, 3, c('#ffffff')); r(13, 17, 1, 2, c('#3a3226')); r(14, 16, 1, 1, c('#3a3226'));   // 시계
+      [1, 4, 7, 18, 21, 24].forEach(x => { r(x, 8, 2, 2, c('#7fbfe0')); r(x, 4, 2, 2, c('#7fbfe0')); });
+      r(12, 5, 3, 5, c('#8a5f3a')); r(12, 11, 3, 2, c('#7fbfe0'));                        // 문과 창
+      groundOut(g, W, H, H - 72, S, u.wash(SCENE.hills[1], .68), u.CREAM);
+    },
+    mid(g, W, H, S, u){ return BACKDROP.about.mid(g, W, H, S, u); },
     near(g, W, H, S, u){ return BACKDROP.board.near(g, W, H, S, u); },
   },
 

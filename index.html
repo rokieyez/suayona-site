@@ -102,7 +102,7 @@
   .hero-tags{position:absolute; inset:0; z-index:2; pointer-events:none;}
   .hero-tags .tag{
     position:absolute; transform:translate(-50%,-100%); pointer-events:auto;
-    font-family:'Suayona Dot', 'Suayona Sans', sans-serif; font-weight:700; font-size:15px; line-height:1;
+    font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif; font-weight:700; font-size:15px; line-height:1;
     color:#fff6e9; background:rgba(58,44,32,.92); padding:7px 11px 6px; border:2px solid #fff6e9;
     text-decoration:none; white-space:nowrap; box-shadow:3px 3px 0 rgba(47,42,36,.45);
   }
@@ -125,34 +125,36 @@
   @keyframes bob{0%,100%{transform:translate(-50%,0);} 50%{transform:translate(-50%,6px);}}
   @media (prefers-reduced-motion: reduce){ .scroll-cue{animation:none;} }
 
-  /* ===== 메뉴 카드 ===== */
-  /* 220px 이 하한이면 본문 폭(920px)에 넷이 안 들어가서 3+1 로 접혔다 — 마지막 하나가
-     늘 혼자 남았다. 200px 으로 낮추니 넷이 한 줄에 들어간다(200*4 + 14*3 = 842). */
-  /* 다섯 장이라 4열 격자에서는 마지막 한 장만 다음 줄에 홀로 남았다(콘텐츠 폭 920px).
-     줄당 세 장씩 두고 남은 두 장을 가운데로 모아 3+2 로 앉힌다. */
-  .menu-grid{display:flex; flex-wrap:wrap; gap:14px; justify-content:center;}
-  .menu-card{
-    display:flex; flex-direction:column; gap:8px; padding:18px 16px 16px;
-    text-decoration:none; color:inherit; position:relative;
-    flex:1 1 250px; max-width:300px;
-  }
-  /* data-icon 만 크기를 지정한다. 그냥 canvas 로 잡으면 오른쪽 아래 캐릭터까지 걸려서
-     42x40 짜리 수아가 64x64 로 늘어난다 — 카드마다 다른 비율로 찌그러져 있었다. */
-  .menu-card canvas[data-icon]{width:48px; height:48px; image-rendering:pixelated;}
-  .menu-card h3{margin:0; font-size:16px; font-weight:800;}
-  .menu-card p{margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.6;}
-  .menu-card .go{margin-top:auto; padding-top:8px; font-size:11.5px; color:var(--coral-ink); font-weight:800;}
-  .menu-card .num{position:absolute; top:8px; right:10px; font-size:11px; color:var(--ink-soft); opacity:.5;}
-
-  /* 좁은 화면에서는 두 개씩 두 줄. 한 줄에 하나씩이면 네 칸을 지나는 데 스크롤이 너무 길다. */
+  /* ===== 메뉴 카드 =====
+     마을에서 오려 온 그림(.scene)이 카드의 얼굴이다. 위 셋은 그림을 크게 얹고, 아래 여섯은 왼쪽에 작게 단다. */
+  .menu-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;}
+  .place{display:flex; text-decoration:none; color:inherit; overflow:hidden;}
+  .place .scene{flex:0 0 104px; width:104px; min-height:112px; height:auto; align-self:stretch; image-rendering:pixelated;
+    background:var(--sky-soft); border-right:var(--px) solid var(--ink); object-fit:cover;}
+  .place .say{flex:1; min-width:0; padding:14px 14px 13px;}
+  .place h3{margin:0 0 5px; font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif; font-size:18px; font-weight:700; line-height:1.2;}
+  .place p{margin:0; font-size:13px; color:var(--ink-soft); line-height:1.55;}
+  .place.big{flex-direction:column;}
+  .place.big .scene{flex:none; width:100%; height:200px; border-right:0; border-bottom:var(--px) solid var(--ink);}
+  .place.big .say{padding:15px 16px 17px;}
+  .place.big h3{font-size:24px; margin-bottom:7px;}
+  .place.big p{font-size:14px;}
+  .place:hover h3, .place:focus-visible h3{color:var(--coral-ink);}
+  .place:focus-visible{outline:3px solid var(--ink); outline-offset:2px;}
+  /* 업적전시실은 요즘 받은 것을 보여 줄 수 있으면 설명 대신 그것을 보인다 */
+  .place .say:has(.honor-peek:not([hidden])) p{display:none;}
+  @media (max-width:860px){ .menu-grid{grid-template-columns:repeat(2, minmax(0, 1fr));} .place.big:first-child{grid-column:1 / -1;} }
   @media (max-width:560px){
     .menu-grid{gap:10px;}
-    .menu-card{padding:14px 12px 12px; gap:6px; flex:1 1 calc(50% - 5px); max-width:none;}
-    .menu-grid > :last-child:nth-child(odd){flex-basis:100%;}   /* 홀로 남는 한 장은 폭을 채운다 */
-    .menu-card h3{font-size:14px;}
-    .menu-card p{font-size:11.5px; line-height:1.55;}
-    .menu-card .go{font-size:11px; padding-top:6px;}
+    .place:not(.big){grid-column:1 / -1;}
+    .place .scene{flex-basis:92px; width:92px; min-height:92px;}
+    .place.big .scene{width:100%; height:128px;}
+    .place.big:first-child .scene{height:190px;}
+    .place.big .say{padding:12px 12px 14px;}
+    .place.big h3{font-size:18px;}
+    .place.big p{font-size:13px;}
   }
+  @media (max-width:380px){ .place.big h3{font-size:16px;} }
 
   /* ===== N년 전 오늘 ===== */
   /* 새 소식 띠 — 한 줄짜리. 좁은 화면에서는 칩이 아래로 흐른다. */
@@ -308,20 +310,6 @@
   @media (max-width:400px){ .find-hud.sound, .find-hud.torch{right:10px;} }
   @media (max-width:400px){ .find-hud{left:10px; bottom:18px; font-size:11px;} }
 
-  /* ===== 메뉴 카드에 선 캐릭터 =====
-     카드 오른쪽 아래 모서리에 발을 붙여 세운다. 설명 글이 밑으로 지나가지 않게 여백을 준다. */
-  .menu-card .who{
-    position:absolute; right:12px; bottom:12px;
-    image-rendering:pixelated; pointer-events:none;
-  }
-  .menu-card p{padding-right:48px;}
-  /* 좁은 화면에서는 카드가 160px 남짓이라 오른쪽을 48px 비우면 글이 설 자리가 없다.
-     캐릭터는 카드 맨 아래에만 서 있으므로, 설명 대신 「보러가기」 줄만 비켜 준다. */
-  @media (max-width:560px){
-    .menu-card p{padding-right:0;}
-    .menu-card .go{padding-right:44px;}
-  }
-
   /* 구간이 연달아 오면 아래 72px + 위 72px 로 사이가 144px 이 된다. 한 화면에
      제목 하나만 남는 셈이라 스크롤이 끝없이 길어진다. 앞 구간의 아래 여백을 빼서
      한 칸(72px)으로 맞춘다.
@@ -380,11 +368,6 @@
     border:var(--px) solid var(--ink); background:var(--cream);
   }
   .draw-say{flex:1; min-width:200px;}
-  /* .eyebrow 는 .section-head 안에서만 칠해진다 — 이 둘은 그 밖에 있어서 여기서 다시 칠한다 */
-  .draw-say .eyebrow{
-    display:inline-block; font-size:11px; padding:4px 10px;
-    background:var(--mint); color:var(--ink); border:2px solid var(--ink);
-  }
   .draw-say h2{margin:4px 0 8px; font-size:20px; font-weight:800;}
   .draw-say p{margin:0 0 14px; font-size:13.5px; line-height:1.7; color:var(--ink-soft);}
 
@@ -448,7 +431,6 @@
 <section class="section-pad" id="memory" hidden>
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">MEMORY</span>
       <h2 id="memTitle"></h2>
       <p>오늘과 같은 날짜에 남긴 기록이에요</p>
     </div>
@@ -466,92 +448,48 @@
 <section class="section-pad" id="menu">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">MENU</span>
       <h2>어디로 가볼까?</h2>
       <p>보고 싶은 곳을 골라주세요</p>
     </div>
 
+    <!-- 카드 그림은 첫 화면 마을에서 그 자리를 그대로 오려 온 것이다(pages/index.js 의 paintScenes).
+         그래서 계절·눈·밤 불빛이 마을과 늘 같다. 큰 셋은 마을에서도 가장 큰 건물이다. -->
     <div class="menu-grid">
-      <a class="dot-card menu-card reveal" href="./portfolio.html">
-        <canvas class="who" data-char="sua" aria-hidden="true"></canvas>
-        <span class="num pixel">01</span>
-        <canvas data-icon="frame" width="48" height="48"></canvas>
-        <h3>작품전시실</h3>
-        <p>그림, 만들기, 사진. 두 사람이 만든 작품을 모아둔 전시실이에요.</p>
-        <span class="go pixel">보러가기 →</span>
+      <a class="dot-card place big reveal" href="./portfolio.html">
+        <canvas class="scene" data-scene="gallery" aria-hidden="true"></canvas>
+        <div class="say"><h3>작품전시실</h3><p>그리고&nbsp;만들고&nbsp;찍은&nbsp;것을 걸어&nbsp;둔&nbsp;전시실이에요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./event/">
-        <canvas class="who" data-char="chick" aria-hidden="true"></canvas>
-        <span class="num pixel">02</span>
-        <canvas data-icon="tree" width="48" height="48"></canvas>
-        <h3>나들이</h3>
-        <p>다녀온 나들이의 사진과 기록, 그리고 가보고 싶은 곳을 한 지도에 모았어요.</p>
-        <span class="go pixel">보러가기 →</span>
+      <a class="dot-card place big reveal" href="./farm.html">
+        <canvas class="scene" data-scene="farm" aria-hidden="true"></canvas>
+        <div class="say"><h3>수아연아 농장</h3><p>계절&nbsp;따라 씨앗을&nbsp;심고 거두어&nbsp;팔아요. 언니&nbsp;가게와 동생&nbsp;가게가 따로&nbsp;있어요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./board.html">
-        <canvas class="who" data-char="yona" aria-hidden="true"></canvas>
-        <span class="num pixel">03</span>
-        <canvas data-icon="bubble" width="48" height="48"></canvas>
-        <h3>일기장</h3>
-        <p>오늘 있었던 일, 하고 싶은 말을 자유롭게 적어두는 공간이에요.</p>
-        <span class="go pixel">보러가기 →</span>
+      <a class="dot-card place big reveal" href="./quest.html">
+        <canvas class="scene" data-scene="castle" aria-hidden="true"></canvas>
+        <div class="say"><h3>수아연아 모험단</h3><p>일기를&nbsp;쓰고 작품을&nbsp;올리면 캐릭터가&nbsp;자라요. 이번&nbsp;주&nbsp;보스는 자매가&nbsp;함께&nbsp;쓰러뜨려요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./quest.html">
-        <canvas class="who" data-char="fox" aria-hidden="true"></canvas>
-        <span class="num pixel">04</span>
-        <canvas data-icon="star" width="48" height="48"></canvas>
-        <h3>수아연아 모험단</h3>
-        <p>일기를 쓰고 작품을 올리면 캐릭터가 자라는 턴제 모험. 자매가 함께 이번 주 보스를 쓰러뜨려요.</p>
-        <span class="go pixel">모험 떠나기 →</span>
+      <a class="dot-card place reveal" href="./life.html">
+        <canvas class="scene" data-scene="plaza" aria-hidden="true"></canvas>
+        <div class="say"><h3>수아연아</h3><p>그리고&nbsp;쓰고&nbsp;뛰고 해낸&nbsp;것들이 경험치가&nbsp;돼요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./farm.html">
-        <canvas class="who" data-char="chick" aria-hidden="true"></canvas>
-        <span class="num pixel">05</span>
-        <canvas data-icon="sprout" width="48" height="48"></canvas>
-        <h3>수아연아 농장</h3>
-        <p>계절 따라 씨앗을 심고 거두어 파는 도트 농장. 씨앗의 반은 언니 가게에, 반은 동생 가게에만 있어요.</p>
-        <span class="go pixel">농장 가기 →</span>
+      <a class="dot-card place reveal" href="./honors.html">
+        <canvas class="scene" data-scene="house" aria-hidden="true"></canvas>
+        <div class="say"><h3>업적전시실</h3><p>상장과&nbsp;급수, 처음&nbsp;해낸&nbsp;일을 모았어요.</p><div class="honor-peek" id="honorPeek" hidden></div></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./mine.html">
-        <canvas class="who" data-char="cat" aria-hidden="true"></canvas>
-        <span class="num pixel">06</span>
-        <canvas data-icon="flag" width="48" height="48"></canvas>
-        <h3>지뢰찾기</h3>
-        <p>마을 밭에서 지뢰를 피해 땅을 여는 도트 지뢰찾기. 초급·중급·고급과 깃발·물음표·화음까지 그대로예요.</p>
-        <span class="go pixel">찾으러 가기 →</span>
+      <a class="dot-card place reveal" href="./event/">
+        <canvas class="scene" data-scene="tent" aria-hidden="true"></canvas>
+        <div class="say"><h3>나들이</h3><p>다녀온&nbsp;곳과 가보고&nbsp;싶은&nbsp;곳을 한&nbsp;지도에&nbsp;모았어요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./run.html">
-        <canvas class="who" data-char="squirrel" aria-hidden="true"></canvas>
-        <span class="num pixel">07</span>
-        <canvas data-icon="heart" width="48" height="48"></canvas>
-        <h3>한 번 눌러 뛰기</h3>
-        <p>화면을 톡 누르면 폴짝. 목숨은 하나, 18초마다 배경이 바뀌어요 — 들판에서 천국까지 열 곳.</p>
-        <span class="go pixel">뛰러 가기 →</span>
+      <a class="dot-card place reveal" href="./board.html">
+        <canvas class="scene" data-scene="bench" aria-hidden="true"></canvas>
+        <div class="say"><h3>일기장</h3><p>오늘&nbsp;있었던&nbsp;일, 하고&nbsp;싶은&nbsp;말을 적어&nbsp;둬요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./honors.html">
-        <canvas class="who" data-char="budgieDown" aria-hidden="true"></canvas>
-        <span class="num pixel">08</span>
-        <canvas data-icon="picFrame" width="48" height="48"></canvas>
-        <h3>업적전시실</h3>
-        <p>학교·학원에서 받은 상장, 한 칸씩 올라간 급수, 처음 해낸 일을 모아 둔 도트 전시관이에요.</p>
-        <div class="honor-peek" id="honorPeek" hidden></div>
-        <span class="go pixel">구경하기 →</span>
+      <a class="dot-card place reveal" href="./mine.html">
+        <canvas class="scene" data-scene="stall" aria-hidden="true"></canvas>
+        <div class="say"><h3>지뢰찾기</h3><p>마을&nbsp;밭에서 지뢰를&nbsp;피해 땅을&nbsp;열어요.</p></div>
       </a>
-
-      <a class="dot-card menu-card reveal" href="./life.html">
-        <canvas class="who" data-char="squirrel" aria-hidden="true"></canvas>
-        <span class="num pixel">09</span>
-        <canvas data-icon="bud" width="48" height="48"></canvas>
-        <h3>수아연아</h3>
-        <p>그리고, 쓰고, 뛰고, 해낸 것들이 경험치가 돼요. 키가 크면 도트 아바타도 자라고, 장비가 하나씩 생겨요.</p>
-        <span class="go pixel">아바타 보기 →</span>
+      <a class="dot-card place reveal" href="./run.html">
+        <canvas class="scene" data-scene="mill" aria-hidden="true"></canvas>
+        <div class="say"><h3>한 번 눌러 뛰기</h3><p>톡&nbsp;누르면&nbsp;폴짝. 목숨&nbsp;하나로&nbsp;달려요.</p></div>
       </a>
     </div>
   </div>
@@ -564,7 +502,6 @@
     <div class="dot-card draw-band reveal">
       <canvas id="drawPeek" width="128" height="128" aria-hidden="true"></canvas>
       <div class="draw-say">
-        <span class="eyebrow pixel">PIXEL</span>
         <h2>도트로 그려볼까?</h2>
         <p>이 사이트에 쓰인 색으로 한 칸씩 찍어서 그림을 그려요.<br>다 그리면 그림 파일로 저장할 수 있어요.</p>
         <a class="dot-btn primary" href="./draw.html">그리러 가기 →</a>
@@ -578,7 +515,6 @@
 <section class="section-pad" id="counts">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">NUMBERS</span>
       <h2>우리가 쌓은 것</h2>
       <p>수아와 연아가 지금까지 남긴 것들</p>
     </div>
@@ -611,7 +547,6 @@
 <section class="section-pad" id="duel" hidden>
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">DUEL</span>
       <h2>오늘의 대결</h2>
       <p id="duelTheme"></p>
     </div>
@@ -625,7 +560,6 @@
 <section class="section-pad" id="growth" hidden>
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">GROWTH</span>
       <h2>얼마나 컸을까</h2>
       <p>문틀에 새긴 눈금이에요</p>
     </div>
@@ -661,7 +595,6 @@
 <section class="section-pad" id="map" hidden>
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">MAP</span>
       <h2>다녀온 곳</h2>
       <p id="mapCount"></p>
     </div>
@@ -681,7 +614,6 @@
 <section class="section-pad" id="quiz" hidden>
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">QUIZ</span>
       <h2>여긴 어디였을까?</h2>
       <p>사진을 보고 골라보세요</p>
     </div>
@@ -697,7 +629,6 @@
 <section class="section-pad" id="guest">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">GUESTBOOK</span>
       <h2>다녀간 자리</h2>
       <p>이름은 안 적어도 돼요. 마음에 드는 도장 하나만 콕 찍고 가세요</p>
     </div>

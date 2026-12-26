@@ -18,6 +18,10 @@
 <link href="/fonts/dot.css" rel="stylesheet">
 <link href="./style.css" rel="stylesheet">
 <style>
+  /* 놀이에만 나오는 이모지(작물·동물·장비 150여 개)는 아직 도트 그림이 없다. 반만 도트면 더 어지러워서 여기서는 기기 이모지로 통일한다.
+     fonts/icons-art.py 에 다 그리고 나면 이 줄을 지운다. */
+  body{font-family:'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;}
+  body .pixel{font-family:'Suayona Dot', 'Suayona Sans', 'Pretendard', system-ui, sans-serif;}
   .gate{max-width:560px; margin:0 auto; text-align:center;}
   .gate .why{font-size:13.5px; line-height:1.85; color:var(--ink-soft); margin-bottom:20px;}
   .heroes{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; text-align:left;}
@@ -379,7 +383,6 @@
 <section class="section-pad page-top" id="quest">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow pixel">QUEST</span>
       <h1>수아연아 모험단</h1>
       <p id="lead">현실에서 한 일이 경험치가 되는 모험</p>
       <p class="msg" id="notice" hidden style="text-align:center;font-weight:800;color:var(--ink);"></p>

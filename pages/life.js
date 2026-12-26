@@ -15,7 +15,7 @@ buildChrome('life');
   const q = s => document.querySelector(s);
   const STILL = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const INK = '#2f2a24';
-  const FONT = '"Suayona Sans", Pretendard, system-ui, sans-serif';
+  const FONT = '"Suayona Icon", "Suayona Sans", Pretendard, system-ui, sans-serif';
   const KIDS = ['sua', 'yona'], KID_NAME = { sua: '수아', yona: '연아' }, KID_COLOR = { sua: '#ff7f8a', yona: '#6cc7b3' };
   const PROPOSE_ON = true;                                                // 3단계: 아이의 퀘스트 제안(migration life_quests_propose, 2026-09-17)
   const ROOM_LV = 3, ROOM_BIG = 6;                                        // 벽 물건이 생기는 레벨 · 커지는 레벨

@@ -24,7 +24,7 @@ body{
   margin:0; color:var(--ink); background:var(--cream);
   /* 맨 앞은 우리가 자른 벌(158KB 한 파일). 거기 없는 글자만 뒤의 CDN 조각으로 간다.
      같은 프리텐다드라 섞여도 모양이 달라지지 않는다. */
-  font-family:'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family:'Suayona Icon', 'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
   /* 한글은 어절 단위로 끊어 읽는다. 기본값(break-all 비슷하게 아무 데서나 끊김)으로 두면
@@ -39,7 +39,7 @@ body{
 h1, h2, h3, h4, .section-head h1, .section-head h2{text-wrap:balance;}
 p, li, dd, figcaption{text-wrap:pretty;}
 img, canvas{display:block;}
-.pixel{font-family:'Suayona Dot', 'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; letter-spacing:.5px;}
+.pixel{font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; letter-spacing:.5px;}
 
 /* ===== 도트 느낌 공통 부품 ===== */
 .dot-card{
@@ -116,6 +116,7 @@ label.field:first-of-type{margin-top:0;}
 
 /* ===== 헤더 ===== */
 header.site{
+  font-family:'Suayona Icon', 'Suayona Sans', 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 농장·모험단은 본문에 아직 아이콘 글꼴을 안 쓴다 — 머리글은 어디서나 같게 */
   position:fixed; top:0; left:0; right:0; z-index:50;
   display:flex; align-items:center; justify-content:space-between;
   padding:12px 20px; background:rgba(255,250,242,.9);
@@ -176,6 +177,7 @@ header.site nav a.active{color:var(--ink); background:var(--lemon); border-color
 .honor-peek .hp-row{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-soft);}
 .honor-peek .hp-name{font-weight:800; min-width:2.2em;}
 .honor-peek .hp-name.sua{color:var(--coral-ink);} .honor-peek .hp-name.yona{color:var(--mint-ink);}
+.honor-peek .hp-n{white-space:nowrap; font-weight:800;}
 .honor-peek canvas{width:60px; height:20px; image-rendering:pixelated; flex:none;}
 .hdr-icon:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--ink);}
 .hdr-icon.active{background:var(--lemon);}
@@ -278,7 +280,45 @@ canvas{-webkit-tap-highlight-color:transparent;}
   display:inline-block; font-size:11px; padding:5px 12px; margin-bottom:12px;
   background:var(--mint); color:var(--ink); border:var(--px) solid var(--ink);
 }
-.section-head h1, .section-head h2{margin:0 0 8px; font-size:clamp(24px,5.5vw,34px); font-weight:800;}
+/* 제목은 나무 간판이다. 첫 화면 마을의 이름표, 냠냠 시장 간판과 한 식구로 — 2026-12-26 에 제목 위의
+   영문 머리표(MENU·GALLERY …)를 걷어내고 제목 자체를 간판으로 만들었다.
+   h1(쪽 제목)은 머리글에 밧줄로 매달고, h2(첫 화면 구간)는 말뚝 둘로 땅에 세운다.
+   도트 글꼴은 12의 배수 크기에서 한 칸이 딱 떨어진다. */
+.section-head h1, .section-head h2{
+  position:relative; display:table; max-width:100%; margin:0 auto 14px; padding:13px 28px 11px;
+  font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif; font-weight:700; line-height:1.2; letter-spacing:1px;
+  color:#fff6e9; text-shadow:2px 2px 0 rgba(47,30,18,.6);
+  border:var(--px) solid var(--ink);
+  background:
+    linear-gradient(#e9c89a, #e9c89a) 8px 8px / 4px 4px no-repeat,
+    linear-gradient(#e9c89a, #e9c89a) calc(100% - 8px) 8px / 4px 4px no-repeat,
+    linear-gradient(#e9c89a, #e9c89a) 8px calc(100% - 8px) / 4px 4px no-repeat,
+    linear-gradient(#e9c89a, #e9c89a) calc(100% - 8px) calc(100% - 8px) / 4px 4px no-repeat,
+    repeating-linear-gradient(180deg, #8d5f3b 0 16px, #7d5232 16px 18px);
+  box-shadow:inset 0 2px 0 #b98a5c, inset 0 -2px 0 #6b4427, 0 4px 0 rgba(47,42,36,.22);
+}
+.section-head h1{font-size:36px;}
+.section-head h2{font-size:24px; margin-bottom:26px;}
+.page-top .section-head h1, .section-head.hang h1{margin-top:22px;}      /* hang: page-top 을 안 쓰는 나들이 쪽 */
+/* 밧줄 — 머리글 밑에서 내려온다(머리글이 위에 있어 윗부분은 가려진다) */
+.page-top .section-head h1::before, .section-head.hang h1::before{
+  content:''; position:absolute; left:16%; right:16%; bottom:100%; height:64px;
+  --rope:repeating-linear-gradient(180deg, #c9a26f 0 4px, #8a5f3a 4px 6px);
+  background:var(--rope) 0 0 / 4px 100% no-repeat, var(--rope) 100% 0 / 4px 100% no-repeat;
+}
+/* 말뚝 */
+.section-head h2::after{
+  content:''; position:absolute; left:20%; right:20%; top:100%; height:14px; margin-top:2px;
+  --post:linear-gradient(90deg, #8d5f3b 0 4px, #6b4427 4px 6px);
+  background:var(--post) 0 0 / 6px 100% no-repeat, var(--post) 100% 0 / 6px 100% no-repeat;
+}
+@media (max-width:560px){
+  .section-head h1{font-size:30px; padding:11px 24px 9px;}
+}
+@media print{
+  .section-head h1, .section-head h2{color:#000; background:none; border:0; box-shadow:none; text-shadow:none; padding:0;}
+  .section-head h1::before, .section-head h2::after{display:none;}
+}
 /* 넓은 화면에서 이 소개글이 상자 폭(920px)을 다 쓰면 한 줄에 아흔 자가 넘어간다.
    눈이 다음 줄 첫머리를 못 찾는 길이다 — 서른몇 자에서 끊는다. 1em 이 한글 한 자다. */
 .section-head p{margin:0 auto; max-width:38em; color:var(--ink-soft); font-size:14.5px; line-height:1.7;}
@@ -458,6 +498,9 @@ body.lb-open header.site{opacity:0; pointer-events:none;}
      쌓임 맥락이 생기면 z-index:-1 인 겹이 사라진다.
    첫 페이지와 이벤트 페이지는 buildBackdrop 을 호출하지 않으므로 영향을 받지 않는다. */
 .bg-deck{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;}
+/* 늦게 불러와 그리는 쪽에서 풍경이 툭 튀어나오지 않게 스민다 */
+@media (prefers-reduced-motion: no-preference){ .bg-deck{animation:deck-in .6s ease-out;} }
+@keyframes deck-in{from{opacity:0;}}
 .bg-layer{position:absolute; left:0; width:100%;}
 .bg-layer canvas{width:100%; height:100%; display:block; image-rendering:pixelated;}
 .bg-far { top:0; height:var(--bg-far-h, 360px);}
@@ -572,5 +615,5 @@ body.has-backdrop .empty-msg{color:var(--ink-bg-safe);}
    글꼴 줄에서 CDN 만 빼면 보이는 모습은 그대로인 채(어차피 시스템 글꼴이 그렸다)
    그 왕복만 사라진다. 한글은 앞의 'Suayona Sans' 가 그대로 맡는다. */
 .auth-x, .work-close, .lightbox-close, .gal-del, .gallery-del, .ico{
-  font-family:'Suayona Sans', system-ui, -apple-system, sans-serif;
+  font-family:'Suayona Icon', 'Suayona Sans', system-ui, -apple-system, sans-serif;
 }

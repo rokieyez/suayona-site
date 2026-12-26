@@ -629,7 +629,7 @@ function drawSash(box, k){
   if (cv.height !== H * 2) cv.height = H * 2;                            // 높이를 다시 주면 비워진다 — 화면 높이는 CSS height:auto 가 따라간다
   const g = cv.getContext('2d');
   g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, SASH_W, H);
-  const color = KID_COLOR[k], slot = SASH_W / n, FONT = '"Suayona Sans", Pretendard, system-ui, sans-serif';
+  const color = KID_COLOR[k], slot = SASH_W / n, FONT = '"Suayona Icon", "Suayona Sans", Pretendard, system-ui, sans-serif';
   cur.forEach((r, i) => {
     const cx = Math.round(slot * i + slot / 2), R = n === 1 ? 19 : n === 2 ? 16 : 13, cy = R + 4;
     g.save(); g.globalCompositeOperation = 'lighter';                   // 은은한 빛
@@ -729,7 +729,7 @@ function plateLines(h){
   return [short(t.track, 18), '지금 ' + t.top + '단계 · ' + t.rows.length + '칸', t.rows.some(r => r.photo_url) ? '한 번 더 누르면 사진' : '사진은 아직 없어요'];
 }
 function drawPlate(g, h){
-  const lines = plateLines(h), F = '"Suayona Sans", Pretendard, system-ui, sans-serif';
+  const lines = plateLines(h), F = '"Suayona Icon", "Suayona Sans", Pretendard, system-ui, sans-serif';
   g.save(); g.textBaseline = 'top'; g.textAlign = 'left';
   g.font = '800 9px ' + F; const w1 = g.measureText(lines[0]).width;
   g.font = '700 8px ' + F; const w2 = Math.max(g.measureText(lines[1]).width, g.measureText(lines[2]).width);
@@ -1691,7 +1691,7 @@ function yearCard(list){
   const c = document.createElement('canvas'); c.width = CARD_W * 2; c.height = CARD_H * 2;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0);
   const color = KID_COLOR[kid], label = year === 'all' ? '지금까지의 자랑' : year + '학년도 자랑';
-  const FONT = '"Suayona Sans", Pretendard, system-ui, sans-serif';
+  const FONT = '"Suayona Icon", "Suayona Sans", Pretendard, system-ui, sans-serif';
   g.fillStyle = '#fff6e6'; g.fillRect(0, 0, CARD_W, CARD_H);
   g.fillStyle = color; g.fillRect(0, 0, CARD_W, 6); g.fillRect(0, CARD_H - 6, CARD_W, 6); g.fillRect(0, 0, 6, CARD_H); g.fillRect(CARD_W - 6, 0, 6, CARD_H);
   g.fillStyle = shade(color, -40);                                    // 안쪽 점선 테
