@@ -58,13 +58,61 @@ async function weatherOn(day){
     return { code: d.weather_code[i], tmax: d.temperature_2m_max[i], tmin: d.temperature_2m_min[i] };
   } catch (e) { return null; } finally { clearTimeout(timer); }
 }
-function weatherTag(w){
-  if (!w || typeof w.code !== 'number') return '';
-  const f = weatherFace(w.code);
-  if (!f) return '';
-  const t = [w.tmax, w.tmin].filter(v => typeof v === 'number').map(v => Math.round(v) + '°').join(' · ');
-  return '<span class="tag weather">' + f[2] + ' ' + escapeHTML(f[3]) + (t ? ' ' + t : '') + '</span> ';
+// ---------- 그림일기 공책 ----------
+// 날씨 칸의 그림 다섯. 저장된 날씨 코드를 이 다섯으로 모은다 — 이슬비·소나기·천둥은 비 칸, 안개는 흐림 칸.
+const NB_SKY = [
+  ['☀️', c => c === 0], ['🌤', c => c === 1 || c === 2], ['☁️', c => c === 3 || c === 45 || c === 48],
+  ['🌧', c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95], ['❄️', c => (c >= 71 && c <= 77) || c === 85 || c === 86],
+];
+// 맨 위 네 칸(날짜·날씨·이름·제목). 제목은 쪽 제목(h1) 바로 아래 층이라 h2 다.
+function notebookTop(p){
+  const day = p.happened_on ? new Date(String(p.happened_on).slice(0, 10) + 'T12:00:00') : new Date(p.created_at);
+  const date = isNaN(day) ? '' : day.getFullYear() + '년 <b>' + (day.getMonth() + 1) + '</b>월 <b>' + day.getDate() + '</b>일 ' + '일월화수목금토'[day.getDay()] + '요일';
+  const w = p.weather, code = w && typeof w.code === 'number' ? w.code : null, face = code === null ? null : weatherFace(code);
+  const t = face ? [w.tmin, w.tmax].filter(v => typeof v === 'number').map(v => Math.round(v)).join('~') : '';
+  const sky = NB_SKY.map(([icon, is]) => '<i' + (code !== null && is(code) ? ' class="on"' : '') + '>' + icon + '</i>').join('');
+  return '<div class="nb-top">' +
+    '<div><span class="nb-date">' + date + '</span></div>' +
+    '<div><span class="nb-lab">날씨</span><span class="nb-sky" role="img" aria-label="' + escapeHTML(face ? face[3] + (t ? ' ' + t + '도' : '') : '안 적음') + '">' + sky +
+      (face ? '<span class="nb-temp"><span class="nb-wname">' + escapeHTML(face[3]) + ' </span>' + (t ? t + '도' : '') + '</span>' : '') + '</span></div>' +
+    '<div><span class="nb-lab">이름</span><span class="nb-who ' + escapeHTML(p.author) + '">' + (AUTHORS[p.author] || '같이') + '</span>' +
+      // 가족에게만 보이는 표시는 이름 칸에 — 제목 칸에 두면 긴 제목이 한 자씩 세로로 찌그러진다
+      (p.status === 'pending' || p.is_public === false
+        ? '<span class="nb-tags">' + (p.status === 'pending' ? '<span class="tag pending">⏳ 확인 기다림</span>' : '') +
+          (p.is_public === false ? '<span class="tag private">🔒 비공개</span>' : '') + '</span>' : '') + '</div>' +
+    '<div><span class="nb-lab">제목</span><h2>' + escapeHTML(p.title) + '</h2></div></div>';
 }
+// 원고지에 옮길 만한 글인가 — 짧고, 서식·목록·주소가 없을 때만. 나머지는 줄 공책에 원래 서식대로 그린다.
+// 「최고~」「^_^」처럼 서식이 아닌 기호까지 거르면 멀쩡한 짧은 글이 줄 공책으로 가서, 정말 서식이 되는 꼴만 본다.
+const forCells = b => b.length <= 90 && !/\*[^*]|[|`]|~~|==|__|!?\[[^\]]*\]\(|https?:|^\s*(?:#|>|---|[-•]\s|\d+[.)]\s)/m.test(b);
+// 글을 눈에 보이는 한 글자씩 나눈다 — 이모지는 코드 여러 개가 한 글자라 그냥 자르면 두 칸으로 갈라진다
+const lettersOf = s => typeof Intl !== 'undefined' && Intl.Segmenter
+  ? Array.from(new Intl.Segmenter('ko', { granularity:'grapheme' }).segment(s), x => x.segment) : Array.from(s);
+// 원고지 한 벌. 단락 첫 칸은 비우고, 줄 머리에 온 띄어쓰기는 버린다. 적어도 두 줄은 깔아 둔다.
+function cellsOf(text, width){
+  const n = Math.max(9, Math.min(17, Math.floor(width / 36))), rows = [];
+  text.trim().split(/\n+/).forEach(par => {
+    let row = [''];
+    lettersOf(par.trim()).forEach(ch => {
+      if (row.length === n){ rows.push(row); row = []; if (ch === ' ') return; }
+      row.push(ch);
+    });
+    rows.push(row);
+  });
+  while (rows.length < 2) rows.push([]);
+  return { n, html: rows.map(r => Array.from({ length:n }, (_, i) => '<span>' + escapeHTML(r[i] || '') + '</span>').join('')).join('<span class="gap"></span>') };
+}
+// 칸 수는 폭이 정한다. 처음 그릴 때와 폭이 바뀔 때(폰을 눕힐 때) 다시 센다.
+function layCells(root){
+  (root || document).querySelectorAll('.nb-cells').forEach(box => {
+    const c = cellsOf(box.dataset.text, box.clientWidth);
+    if (box.style.getPropertyValue('--n') === String(c.n)) return;
+    box.style.setProperty('--n', c.n);
+    box.innerHTML = c.html;
+  });
+}
+let cellTimer = null;
+window.addEventListener('resize', () => { clearTimeout(cellTimer); cellTimer = setTimeout(() => layCells(), 150); });
 
 // ---------- 내 일기만 보기 ----------
 // 아이는 자기 글을 고칠 수 있게 됐는데, 여러 장 섞인 목록에서 자기 것을 찾아 내려가야 했다.
@@ -144,35 +192,31 @@ function render(){
 
   shown.slice(0, shownCount).forEach(p => {
     const el = document.createElement('article');
-    el.className = 'post dot-card reveal';
+    el.className = 'post nb dot-card reveal';
     el.id = 'post-' + p.id;      // 작품에서 "그날의 일기"로 바로 건너올 수 있도록
     el.dataset.when = p.happened_on || p.created_at;   // 배경을 그날 계절로 갈아 끼우는 데 쓴다
-    el.innerHTML =
-      '<h2>' + escapeHTML(p.title) + '</h2>' +
-      '<div class="meta">' +
-        '<span class="tag ' + escapeHTML(p.author) + '">' + (AUTHORS[p.author] || '같이') + '</span> ' +
-        (p.status === 'pending' ? '<span class="tag pending">⏳ 확인 기다림</span> ' : '') +
-        weatherTag(p.weather) +
-        (p.is_public === false ? '<span class="tag private">🔒 비공개</span> ' : '') +
-        // 있었던 날이 적혀 있으면 그것을 보여준다. 쓴 날은 그 뒤에 작게.
-        escapeHTML(formatDate(p.happened_on || p.created_at)) +
-        (p.place ? ' · ' + escapeHTML(p.place) : '') +
-        (p.happened_on && p.happened_on.slice(0,10) !== String(p.created_at).slice(0,10)
-          ? '<span class="written">' + escapeHTML(formatDate(p.created_at)) + '에 씀</span>' : '') +
-      '</div>' +
-      // 일정표 커스텀 탭과 같은 서식으로 그린다 (제목·굵게·목록·표·사진)
-      (p.body ? '<div class="body note-content">' + renderNoteContent(p.body) + '</div>' : '') +
+    const wrote = p.happened_on && p.happened_on.slice(0,10) !== String(p.created_at).slice(0,10);
+    el.innerHTML = notebookTop(p) +
+      // 화면 폭이 300px 남짓인데 원본은 3000px 이 넘는다. 사본이 있으면 그것만 받는다.
+      // 크게 볼 때 쓸 원본 주소는 data-full 에 따로 달아 둔다.
+      photosOf(p).map(ph => '<img class="post-img" src="' + escapeHTML(ph.thumb || ph.url) +
+        '" data-full="' + escapeHTML(ph.url) +
+        '" loading="lazy" alt="' + escapeHTML(p.title) + '">').join('') +
+      // 짧은 글은 원고지에, 나머지는 일정표 커스텀 탭과 같은 서식으로 줄 공책에 (제목·굵게·목록·표·사진)
+      (!p.body ? '' : forCells(p.body)
+        ? '<p class="nb-read">' + escapeHTML(p.body) + '</p><div class="nb-cells" aria-hidden="true" data-text="' + escapeHTML(p.body) + '"></div>'
+        : '<div class="body note-content">' + renderNoteContent(p.body) + '</div>') +
       // 글씨보다 빠른 기록. 받아 두기만 하고 누를 때 내려받는다.
       (p.audio_url
         ? '<span class="voice-lab">🎙 목소리로 남긴 일기' +
           (p.audio_secs ? ' · ' + secsLabel(p.audio_secs) : '') + '</span>' +
           '<div class="post-voice"></div>'
         : '') +
-      // 화면 폭이 300px 남짓인데 원본은 3000px 이 넘는다. 사본이 있으면 그것만 받는다.
-      // 크게 볼 때 쓸 원본 주소는 data-full 에 따로 달아 둔다.
-      photosOf(p).map(ph => '<img class="post-img" src="' + escapeHTML(ph.thumb || ph.url) +
-        '" data-full="' + escapeHTML(ph.url) +
-        '" loading="lazy" alt="' + escapeHTML(p.title) + '">').join('');
+      // 있었던 곳과, 있었던 날과 쓴 날이 다르면 쓴 날
+      (p.place || wrote
+        ? '<div class="nb-foot">' + (p.place ? '<span>📍 ' + escapeHTML(p.place) + '</span>' : '') +
+          (wrote ? '<span>' + escapeHTML(formatDate(p.created_at)) + '에 씀</span>' : '') + '</div>'
+        : '');
 
     /* 목소리 재생기. 길이가 잘못 적힌 녹음이면 mountVoice 가 알아서 고쳐서 튼다
        (2026-09-10 「또비료」 일기가 2시간 6분짜리로 읽혔다 — common.js 의 설명 참고).
@@ -251,6 +295,7 @@ function render(){
     }
 
     list.appendChild(el);
+    layCells(el);                // 폭을 재야 해서 붙인 뒤에
     revealNow(el);
   });
 

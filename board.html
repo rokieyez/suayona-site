@@ -40,9 +40,6 @@
   .section-head{margin-bottom:18px;}
   .row2{display:flex; gap:10px;}
   .row2 > *{flex:1;}
-  .post .meta .written{font-size:11.5px; opacity:.7; margin-left:6px;}
-  .post .body{margin-bottom:12px;}
-  .post .post-img + .post-img{margin-top:10px;}
   /* 거꾸로 일기 — 옛날 사진을 먼저 보여 주는 칸 */
   .back-photo{
     border:var(--px) solid var(--ink); background:var(--paper); padding:10px;
@@ -52,7 +49,6 @@
   .back-photo p{margin:8px 0 0; font-size:12.5px; color:var(--ink-soft); text-align:center;}
   .back-photo .ask{font-weight:800; color:var(--ink); margin-top:4px;}
   .tag.pending{background:var(--lemon); color:var(--ink);}
-  .tag.weather{background:var(--sky-soft); color:var(--ink);}
   /* 전체 / 내 일기 */
   .post-filter{display:flex; gap:8px; justify-content:center; margin:0 0 20px;}
   .post-filter .dot-btn.on{background:var(--ink); color:var(--cream);}
@@ -74,7 +70,59 @@
   .write-box{max-width:600px; margin:0 auto 30px;}
   .write-box .inner{padding:22px;}
   .write-box h3{margin:0 0 14px; font-size:15px; font-weight:800;}
-  .posts{max-width:640px; margin:0 auto;}
+
+  /* ===== 그림일기 공책 (2026-12-26) =====
+     글 하나가 스프링 공책 한 장이다. 위에 날짜·날씨·이름·제목 칸, 가운데 그림 칸, 아래 원고지.
+     칸을 채우는 것은 board.js 의 notebookTop · cellsOf 이다. */
+  .posts{max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:44px; padding-top:18px;}
+  .post.nb{--line:#b9d3b4; --grid:#a9cfa4; margin:0; padding:34px 26px 26px; position:relative; background:#fffdf7;
+    box-shadow:0 4px 0 -1px #fffdf7, 0 4px 0 1px var(--ink), 0 9px 0 -2px #f3ead9, 0 9px 0 0 var(--ink), 0 16px 0 -2px rgba(47,42,36,.16);}   /* 아래로 겹쳐 보이는 뒷장 둘 */
+  .post.nb::before{content:''; position:absolute; left:10px; right:10px; top:-14px; height:28px; image-rendering:pixelated; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2016%2014%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%233a2a1e%27%20d%3D%27M6%209h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1zM7%2011h1v1h-1zM7%2012h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM9%209h1v1h-1zM9%2010h1v1h-1zM9%2011h1v1h-1zM9%2012h1v1h-1zM6%201h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1zM6%204h1v1h-1zM6%205h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM6%209h1v1h-1zM9%201h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM9%204h1v1h-1zM9%205h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%239d9385%27%20d%3D%27M7%201h1v1h-1zM7%202h1v1h-1zM7%203h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23eee7da%27%20d%3D%27M8%202h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1z%27/%3E%3C/svg%3E") center 0 / 32px 28px repeat-x;}
+  .nb-top{display:grid; grid-template-columns:284px minmax(0, 1fr); border:2px solid var(--ink); margin-bottom:14px; background:#fff;}
+  .nb-top > div{display:flex; align-items:center; gap:10px; min-height:46px; padding:6px 14px; min-width:0;}
+  .nb-top > div:nth-child(even){border-left:2px solid var(--ink);}
+  .nb-top > div:nth-child(n+3){border-top:2px solid var(--ink);}
+  .nb-lab{flex:none; font-size:12px; font-weight:800; color:var(--mint-ink);}
+  .nb-date, .nb-who, .post.nb h2{font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif;}
+  .nb-date{font-size:18px; white-space:nowrap;}
+  .nb-date b{font-size:24px; font-weight:700;}
+  .nb-who{font-size:24px; font-weight:700; white-space:nowrap;}
+  .nb-who.sua{color:var(--coral-ink);} .nb-who.yona{color:var(--mint-ink);}
+  .post.nb h2{margin:0; font-size:24px; font-weight:700; line-height:1.25; min-width:0;}
+  .nb-tags{margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px;}
+  .nb-tags .tag{margin:0; white-space:nowrap;}
+  /* 날씨 — 다섯 가운데 그날 것에 빨간 크레용으로 동그라미 */
+  .nb-sky{display:flex; align-items:center; justify-content:flex-end; gap:4px; flex:1; min-width:0;}
+  .nb-sky i{flex:none; font-style:normal; position:relative; width:32px; height:32px; display:grid; place-items:center; font-size:19.5px; line-height:1; opacity:.38;}
+  .nb-sky i.on{opacity:1;}
+  .nb-sky i.on::after{content:''; position:absolute; inset:-5px -7px; image-rendering:pixelated; background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2023%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23e5484d%27%20d%3D%27M21%2016h1v1h-1zM17%203h1v1h-1zM5%2019h1v1h-1zM19%2018h1v1h-1zM21%209h1v1h-1zM7%2019h1v1h-1zM22%2010h1v1h-1zM3%206h1v1h-1zM5%203h1v1h-1zM8%202h1v1h-1zM1%208h1v1h-1zM10%2020h1v1h-1zM7%203h1v1h-1zM18%203h1v1h-1zM22%2012h1v1h-1zM19%204h1v1h-1zM12%2020h1v1h-1zM3%2017h1v1h-1zM1%2010h1v1h-1zM18%205h1v1h-1zM20%2017h1v1h-1zM22%2014h1v1h-1zM11%202h1v1h-1zM4%2018h1v1h-1zM15%202h1v1h-1zM1%2012h1v1h-1zM16%2019h1v1h-1zM22%207h1v1h-1zM5%2018h1v1h-1zM16%203h1v1h-1zM8%2020h1v1h-1zM1%2014h1v1h-1zM18%2018h1v1h-1zM22%209h1v1h-1zM3%205h1v1h-1zM17%204h1v1h-1zM4%204h1v1h-1zM2%206h1v1h-1zM7%202h1v1h-1zM2%2015h1v1h-1zM20%205h1v1h-1zM12%201h1v1h-1zM22%2011h1v1h-1zM21%2013h1v1h-1zM23%2010h1v1h-1zM5%204h1v1h-1zM9%202h1v1h-1zM3%2016h1v1h-1zM13%202h1v1h-1zM17%2018h1v1h-1zM1%209h1v1h-1zM2%208h1v1h-1zM18%204h1v1h-1zM11%2020h1v1h-1zM20%207h1v1h-1zM21%206h1v1h-1zM15%2020h1v1h-1zM20%2016h1v1h-1zM22%2013h1v1h-1zM21%2015h1v1h-1zM23%2012h1v1h-1zM4%2017h1v1h-1zM19%2017h1v1h-1zM1%2011h1v1h-1zM21%208h1v1h-1zM6%2019h1v1h-1zM14%202h1v1h-1zM16%202h1v1h-1zM1%2013h1v1h-1zM6%203h1v1h-1zM22%208h1v1h-1zM9%2020h1v1h-1zM2%2014h1v1h-1zM20%204h1v1h-1zM13%2020h1v1h-1zM4%205h1v1h-1zM19%205h1v1h-1zM10%202h1v1h-1zM11%201h1v1h-1zM2%207h1v1h-1zM2%2016h1v1h-1zM20%206h1v1h-1zM15%2019h1v1h-1zM12%202h1v1h-1zM21%2014h1v1h-1zM23%2011h1v1h-1zM22%2015h1v1h-1zM14%2020h1v1h-1zM17%2019h1v1h-1zM15%203h1v1h-1zM21%207h1v1h-1z%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;}
+  .nb-temp{font-size:12px; color:var(--ink-soft); white-space:nowrap; margin-left:10px;}
+  .post.nb .post-img{max-height:560px; object-fit:contain; margin:0 0 14px; background:#fff;}
+  .post.nb .post-img:hover{transform:none;}
+  /* 원고지 — 짧은 글은 한 칸에 한 자 */
+  .nb-cells{display:grid; grid-template-columns:repeat(var(--n, 16), 1fr); border:2px solid var(--grid); border-right:0; background:#fff; margin:0 0 14px;}
+  .nb-cells span{aspect-ratio:1; display:grid; place-items:center; border-right:2px solid var(--grid);
+    font-family:'Suayona Icon', 'Suayona Dot', 'Suayona Sans', sans-serif; font-size:24px; line-height:1;}
+  .nb-cells .gap{grid-column:1 / -1; aspect-ratio:auto; height:9px; border-top:2px solid var(--grid); border-bottom:2px solid var(--grid);}
+  .nb-read{position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%);}      /* 원고지 글을 읽어 주는 기기에게 */
+  /* 줄 공책 — 긴 글이나 표·목록·사진이 든 글 */
+  .post.nb .body{margin:0 0 14px; padding:0 6px; line-height:36px; background:repeating-linear-gradient(180deg, transparent 0 34px, var(--line) 34px 36px);}
+  .post.nb .body :is(.note-para, .note-list, .note-quote, .note-heading, .note-subheading, .note-minorheading){margin-top:0; margin-bottom:0; padding-top:0; padding-bottom:0; line-height:36px;}
+  .post.nb .body :is(.note-para, .note-list, .note-quote){font-size:17px;}
+  .post.nb .body :is(.note-img-wrap, .note-table-wrap, .note-video){margin:0 0 14px; background:#fffdf7;}
+  .nb-foot{display:flex; justify-content:flex-end; gap:12px; font-size:12.5px; color:var(--ink-soft);}
+  @media (max-width:640px){
+    .post.nb{padding:30px 14px 18px;}
+    .nb-top{grid-template-columns:minmax(0, 1fr);}
+    .nb-top > div{padding:5px 10px; min-height:42px;}
+    .nb-top > div:nth-child(even){border-left:0;}
+    .nb-top > div:nth-child(n+2){border-top:2px solid var(--ink);}
+    .nb-sky{justify-content:flex-start; gap:2px;}
+    .nb-sky i{width:30px;}
+    .nb-sky .nb-wname{display:none;}      /* 날씨 이름은 좁아서 뺀다 — 동그라미가 말해 준다 */
+    .nb-cells span{font-size:18px;}
+  }
 
   /* 목소리 일기 */
   .voice-box, .pad-box{border:var(--px) solid var(--ink); background:var(--cream);
